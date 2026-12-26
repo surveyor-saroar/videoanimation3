@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Gopalganj to Benapole Road Animation (15s)</title>
+  <title>videoanimation3 - Gopalganj to Benapole & City Zoom (25s)</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -55,10 +55,34 @@
       box-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
       margin: 3px auto 0;
     }
+
+    .city-badge {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      z-index: 20;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+    }
+
+    .city-badge.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <div id="cityBadge" class="city-badge">বেনাপোল শহর</div>
 
   <script>
     // স্থানাঙ্ক: [longitude, latitude]
@@ -97,7 +121,6 @@
           }
         ]
       },
-      // শুরুতে কম জুম, হালকা টিল্ট ও রোটেশন
       center: [89.55, 22.85],
       zoom: 6.7,
       pitch: 28,
@@ -159,7 +182,6 @@
         console.warn('OSRM route fallback used:', err);
       }
 
-      // নেটওয়ার্ক সমস্যায় ফলব্যাক লাইন
       return {
         type: 'Feature',
         properties: { name: 'Gopalganj to Benapole Fallback' },
@@ -178,39 +200,66 @@
       return a + (b - a) * t;
     }
 
-    // ১৫ সেকেন্ডে কম জুম + রোটেশন + টিল্ট থেকে ধীরে ধীরে বেনাপোলে জুম-ইন
-    function start15SecondCameraAnimation() {
-      const DURATION_MS = 15000;
+    // ১৫ সেকেন্ড যাত্রা + বেনাপোলে পৌঁছানোর পর ১০ সেকেন্ড সিটি জুম, রোটেশন ও টিল্ট
+    function startCameraSequence() {
+      const ROUTE_DURATION_MS = 15000;
+      const CITY_ZOOM_DURATION_MS = 10000;
       const startTime = performance.now();
+      const badgeEl = document.getElementById('cityBadge');
 
-      const startCenter = [89.55, 22.85];
-      const endCenter   = BENAPOLE;
+      const routeStartCenter = [89.55, 22.85];
+      const routeEndCenter   = BENAPOLE;
 
-      const startZoom = 6.7;
-      const endZoom   = 12.2;
+      const routeStartZoom = 6.7;
+      const routeEndZoom   = 12.2;
+      const cityEndZoom    = 15.6;
 
-      const startPitch = 28;
-      const endPitch   = 18;
+      const routeStartPitch = 28;
+      const routeEndPitch   = 18;
+      const cityEndPitch    = 48;
 
-      const startBearing = -12;
-      const endBearing   = 6;
+      const routeStartBearing = -12;
+      const routeEndBearing   = 6;
+      const cityEndBearing    = 34;
 
       function frame(now) {
         const elapsed = now - startTime;
-        const p = Math.min(1, elapsed / DURATION_MS);
-        const e = easeInOutCubic(p);
 
-        // হালকা স্বাভাবিক দোলানো ভাব (কাপুনি ছাড়া স্মুথ সাইন ওয়েভ)
-        const gentleWave = Math.sin(p * Math.PI);
+        // ধাপ ১: ০–১৫ সেকেন্ড (গোপালগঞ্জ -> বেনাপোল)
+        if (elapsed <= ROUTE_DURATION_MS) {
+          const p = elapsed / ROUTE_DURATION_MS;
+          const e = easeInOutCubic(p);
+          const gentleWave = Math.sin(p * Math.PI);
+
+          map.jumpTo({
+            center: [
+              lerp(routeStartCenter[0], routeEndCenter[0], e),
+              lerp(routeStartCenter[1], routeEndCenter[1], e)
+            ],
+            zoom: lerp(routeStartZoom, routeEndZoom, e),
+            pitch: lerp(routeStartPitch, routeEndPitch, e) + gentleWave * 3,
+            bearing: lerp(routeStartBearing, routeEndBearing, e) + gentleWave * 2
+          });
+
+          requestAnimationFrame(frame);
+          return;
+        }
+
+        // ধাপ ২: ১৫–২৫ সেকেন্ড (বেনাপোলে আসার পর ১০ সেকেন্ডে জুম ইন + রোটেশন + টিল্ট)
+        badgeEl.classList.add('show');
+        const cityElapsed = elapsed - ROUTE_DURATION_MS;
+        const p = Math.min(1, cityElapsed / CITY_ZOOM_DURATION_MS);
+        const e = easeInOutCubic(p);
+        const sweep = Math.sin(p * Math.PI);
 
         map.jumpTo({
           center: [
-            lerp(startCenter[0], endCenter[0], e),
-            lerp(startCenter[1], endCenter[1], e)
+            lerp(routeEndCenter[0], BENAPOLE[0] - 0.004, e),
+            lerp(routeEndCenter[1], BENAPOLE[1] + 0.003, e)
           ],
-          zoom: lerp(startZoom, endZoom, e),
-          pitch: lerp(startPitch, endPitch, e) + gentleWave * 3,
-          bearing: lerp(startBearing, endBearing, e) + gentleWave * 2
+          zoom: lerp(routeEndZoom, cityEndZoom, e),
+          pitch: lerp(routeEndPitch, cityEndPitch, e) + sweep * 4,
+          bearing: lerp(routeEndBearing, cityEndBearing, e)
         });
 
         if (p < 1) {
@@ -227,7 +276,6 @@
         fetchRoadRoute()
       ]);
 
-      // ১. বাংলাদেশের হাই-রেজোলিউশন বর্ডার লাইন (সূক্ষ্ম ও পরিষ্কার)
       if (bgdGeoJson) {
         map.addSource('bgd-border', {
           type: 'geojson',
@@ -250,13 +298,11 @@
         });
       }
 
-      // ২. গোপালগঞ্জ ও বেনাপোল রোড (হালকা চিকন হলুদ রোড লাইন)
       map.addSource('gopalganj-benapole-road', {
         type: 'geojson',
         data: roadFeature
       });
 
-      // হালকা সফট আন্ডার-গ্লো (খুবই মৃদু, যাতে স্যাটেলাইটে লাইন স্পষ্ট থাকে)
       map.addLayer({
         id: 'road-soft-glow',
         type: 'line',
@@ -272,7 +318,6 @@
         }
       });
 
-      // মূল হালকা চিকন হলুদ রোড লাইন
       map.addLayer({
         id: 'road-thin-yellow',
         type: 'line',
@@ -288,12 +333,10 @@
         }
       });
 
-      // ৩. গোপালগঞ্জ ও বেনাপোল মার্কার লেবেল
       addPlaceMarker(GOPALGANJ, 'গোপালগঞ্জ');
       addPlaceMarker(BENAPOLE, 'বেনাপোল');
 
-      // ৪. ১৫ সেকেন্ডের ক্যামেরা অ্যানিমেশন শুরু
-      start15SecondCameraAnimation();
+      startCameraSequence();
     });
   </script>
 </body>
