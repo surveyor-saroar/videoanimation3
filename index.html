@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Gopalganj to Benapole Route & City View</title>
+  <title>videoanimation3 - Gopalganj to Benapole Adjusted Km Timeline</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -117,7 +117,7 @@
       z-index: 30;
       padding: 10px 18px;
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       border: 1px solid rgba(253, 224, 71, 0.6);
       border-left: 4px solid #facc15;
       color: #fef08a;
@@ -129,7 +129,7 @@
       pointer-events: none;
       opacity: 0;
       transform: translateX(-140%);
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
 
     .km-toast.show {
@@ -205,8 +205,8 @@
       },
       center: GOPALGANJ,
       zoom: 7.4,
-      pitch: 32,
-      bearing: -26,
+      pitch: 30,
+      bearing: -24,
       interactive: false,
       fadeDuration: 0,
       crossSourceCollisions: false,
@@ -329,15 +329,10 @@
       return { point: coords[0], heading: 0 };
     }
 
-    let kmToastTimer = null;
-    function showKmToast(km) {
+    function showKmToast(text) {
       const el = document.getElementById('kmToast');
-      el.textContent = `${toBanglaDigits(km)} কিলোমিটার`;
+      el.textContent = text;
       el.classList.add('show');
-      if (kmToastTimer) clearTimeout(kmToastTimer);
-      kmToastTimer = setTimeout(() => {
-        el.classList.remove('show');
-      }, 950);
     }
 
     async function fetchGeoBoundariesBgd() {
@@ -390,53 +385,67 @@
     }
 
     function startCameraSequence(routeMetrics, arrowObj) {
-      const ROUTE_DURATION_MS = 15000;
-      const CITY_ZOOM_DURATION_MS = 10000;
+      const totalKm = routeMetrics.totalKm;
+
+      // পাথের আসল দূরত্ব অনুযায়ী টোটাল সময় অ্যাডজাস্ট (প্রতি কি.মি. ≈ 0.35 সেকেন্ড)
+      const ROUTE_DURATION_MS = Math.round(totalKm * 350);
+      // বেনাপোলে আসার পর জুম-আউট হয়ে নিচে নামার সময় (৫ সেকেন্ড)
+      const ZOOM_OUT_DOWN_MS = 5000;
+      // নিচ থেকে আস্তে আস্তে ওপরে উঠে আসার সময় (৭ সেকেন্ড)
+      const RISE_UP_MS = 7000;
+
       const startTime = performance.now();
       const badgeEl = document.getElementById('cityBadge');
 
       const routeStartZoom = 7.4;
-      const routeEndZoom   = 12.2;
-      const cityEndZoom    = 15.6;
+      const routeEndZoom   = 12.6;
 
-      // টিল্ট ও বাড়ানো বেয়ারিং
-      const routeStartPitch   = 32;
+      const routeStartPitch   = 30;
       const routeEndPitch     = 24;
-      const cityEndPitch      = 50;
 
-      const routeStartBearing = -26;
-      const routeEndBearing   = 22;
-      const cityEndBearing    = 58;
+      const routeStartBearing = -24;
+      const routeEndBearing   = 26;
+
+      // জুম আউট হয়ে নিচে নামার লক্ষ্য
+      const lowCenter  = [BENAPOLE[0], BENAPOLE[1] - 0.18];
+      const lowZoom    = 8.8;
+      const lowPitch   = 44;
+      const lowBearing = 12;
+
+      // আস্তে আস্তে ওপরে উঠে আসার ফাইনাল লক্ষ্য
+      const topCenter  = [BENAPOLE[0] + 0.08, BENAPOLE[1] + 0.02];
+      const topZoom    = 10.6;
+      const topPitch   = 0;
+      const topBearing = 0;
 
       let lastShownKm = 0;
+      let showedTotal = false;
 
       function frame(now) {
         const elapsed = now - startTime;
 
-        // ধাপ ১: ০–১৫ সেকেন্ড (অ্যারো গোপালগঞ্জ থেকে পাথ ধরে বেনাপোল আসবে)
+        // ধাপ ১: গোপালগঞ্জ থেকে বেনাপোল পর্যন্ত (প্রতি কি.মি. স্লাইডিং লেখা)
         if (elapsed <= ROUTE_DURATION_MS) {
+          // লিনিয়ার স্পিড রাখলে প্রতি কিলোমিটার সমান তালে স্লাইড করে
           const p = elapsed / ROUTE_DURATION_MS;
-          const e = easeInOutCubic(p);
-          const distKm = routeMetrics.totalKm * e;
+          const distKm = totalKm * p;
           const { point, heading } = sampleRouteAtDistance(routeMetrics, distKm);
 
           arrowObj.marker.setLngLat(point);
 
+          const e = easeInOutCubic(p);
           const curZoom = lerp(routeStartZoom, routeEndZoom, e);
           const curPitch = lerp(routeStartPitch, routeEndPitch, e) + Math.sin(p * Math.PI) * 5;
           const curBearing = lerp(routeStartBearing, routeEndBearing, e) + Math.sin(p * Math.PI) * 8;
 
-          // ম্যাপের বেয়ারিং অনুযায়ী অ্যারোর মুখ ঠিক রাখা
           arrowObj.iconEl.style.transform = `rotate(${heading - curBearing}deg)`;
 
-          // প্রতি ১ কিলোমিটার পরপর বাম থেকে ডানে স্লাইডিং টোস্ট
           const wholeKm = Math.floor(distKm);
           if (wholeKm >= 1 && wholeKm > lastShownKm) {
             lastShownKm = wholeKm;
-            showKmToast(wholeKm);
+            showKmToast(`${toBanglaDigits(wholeKm)} কিলোমিটার`);
           }
 
-          // সবসময় চলমান অ্যারোটিকে স্ক্রিনের সেন্টারে রাখা
           map.jumpTo({
             center: point,
             zoom: curZoom,
@@ -448,24 +457,32 @@
           return;
         }
 
-        // ধাপ ২: ১৫–২৫ সেকেন্ড (বেনাপোল সেন্টারে রেখে জুম ইন + বাড়ানো রোটেশন ও টিল্ট)
-        badgeEl.classList.add('show');
-        const cityElapsed = elapsed - ROUTE_DURATION_MS;
+        // বেনাপোলে পৌঁছানোর সাথে সাথে মোট দূরত্ব ও ব্যাজ দেখানো
+        if (!showedTotal) {
+          showedTotal = true;
+          showKmToast(`মোট ${toBanglaDigits(Math.round(totalKm))} কিলোমিটার`);
+          badgeEl.classList.add('show');
+        }
 
-        if (cityElapsed <= CITY_ZOOM_DURATION_MS) {
-          const p = cityElapsed / CITY_ZOOM_DURATION_MS;
+        arrowObj.marker.setLngLat(BENAPOLE);
+
+        const afterArrival = elapsed - ROUTE_DURATION_MS;
+
+        // ধাপ ২: বেনাপোলে আসার পর জুম আউট হয়ে নিচে নামবে
+        if (afterArrival <= ZOOM_OUT_DOWN_MS) {
+          const p = afterArrival / ZOOM_OUT_DOWN_MS;
           const e = easeInOutCubic(p);
-          const curZoom = lerp(routeEndZoom, cityEndZoom, e);
-          const curPitch = lerp(routeEndPitch, cityEndPitch, e) + Math.sin(p * Math.PI) * 3;
-          const curBearing = lerp(routeEndBearing, cityEndBearing, e);
 
-          arrowObj.marker.setLngLat(BENAPOLE);
+          const curBearing = lerp(routeEndBearing, lowBearing, e);
           arrowObj.iconEl.style.transform = `rotate(${270 - curBearing}deg)`;
 
           map.jumpTo({
-            center: BENAPOLE,
-            zoom: curZoom,
-            pitch: curPitch,
+            center: [
+              lerp(BENAPOLE[0], lowCenter[0], e),
+              lerp(BENAPOLE[1], lowCenter[1], e)
+            ],
+            zoom: lerp(routeEndZoom, lowZoom, e),
+            pitch: lerp(routeEndPitch, lowPitch, e),
             bearing: curBearing
           });
 
@@ -473,22 +490,27 @@
           return;
         }
 
-        // ধাপ ৩: ২৫ সেকেন্ড পর বেনাপোলেই সেন্টার লক রেখে হালকা বেয়ারিং ও টিল্ট বজায় রাখা
-        const ambientSec = (cityElapsed - CITY_ZOOM_DURATION_MS) / 1000;
-        const gentleBearing = cityEndBearing + Math.sin(ambientSec * 0.45) * 14;
-        const gentlePitch = cityEndPitch + Math.sin(ambientSec * 0.35) * 4;
+        // ধাপ ৩: নিচ থেকে আস্তে আস্তে ওপরে উঠে এসে সোজা ফ্রেমে সেট হবে
+        const riseElapsed = afterArrival - ZOOM_OUT_DOWN_MS;
+        const p = Math.min(1, riseElapsed / RISE_UP_MS);
+        const e = easeInOutCubic(p);
 
-        arrowObj.marker.setLngLat(BENAPOLE);
-        arrowObj.iconEl.style.transform = `rotate(${270 - gentleBearing}deg)`;
+        const curBearing = lerp(lowBearing, topBearing, e);
+        arrowObj.iconEl.style.transform = `rotate(${270 - curBearing}deg)`;
 
         map.jumpTo({
-          center: BENAPOLE,
-          zoom: cityEndZoom,
-          pitch: gentlePitch,
-          bearing: gentleBearing
+          center: [
+            lerp(lowCenter[0], topCenter[0], e),
+            lerp(lowCenter[1], topCenter[1], e)
+          ],
+          zoom: lerp(lowZoom, topZoom, e),
+          pitch: lerp(lowPitch, topPitch, e),
+          bearing: curBearing
         });
 
-        requestAnimationFrame(frame);
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        }
       }
 
       requestAnimationFrame(frame);
