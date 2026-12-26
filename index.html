@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>videoanimation3 - Bangladesh GeoBorder</title>
+
+  <!-- MapLibre GL JS v4.7.1 -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0f19;
+    }
+
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script>
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: {
+        version: 8,
+        sources: {
+          'esri-satellite': {
+            type: 'raster',
+            tiles: [
+              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+            ],
+            tileSize: 256,
+            attribution: 'Esri World Imagery'
+          }
+        },
+        layers: [
+          {
+            id: 'esri-satellite-layer',
+            type: 'raster',
+            source: 'esri-satellite',
+            minzoom: 0,
+            maxzoom: 19
+          }
+        ]
+      },
+      center: [90.3563, 23.6850],
+      zoom: 6.5,
+      pitch: 0,
+      bearing: 0,
+      interactive: false,
+      fadeDuration: 0,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    });
+
+    // GitHub থেকে সরাসরি বাংলাদেশের আসল GeoJSON বর্ডার সোর্স
+    const geoJsonSources = [
+      'https://raw.githubusercontent.com/johan/world.geo.json/master/countries/BGD.geo.json',
+      'https://raw.githubusercontent.com/glynnbird/countriesgeojson/master/bangladesh.geojson'
+    ];
+
+    async function loadBangladeshGeoBorder() {
+      for (const url of geoJsonSources) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) continue;
+          const data = await response.json();
+
+          // জিওবর্ডার সোর্স যোগ করা
+          map.addSource('bangladesh-border', {
+            type: 'geojson',
+            data: data
+          });
+
+          // শুধুমাত্র হলুদ/অ্যাম্বার জিওবর্ডার লাইন
+          map.addLayer({
+            id: 'bangladesh-border-line',
+            type: 'line',
+            source: 'bangladesh-border',
+            layout: {
+              'line-join': 'round',
+              'line-cap': 'round'
+            },
+            paint: {
+              'line-color': '#facc15',
+              'line-width': 2.5,
+              'line-opacity': 1
+            }
+          });
+
+          // কোনো অ্যানিমেশন ছাড়াই বর্ডার অনুযায়ী ম্যাপ ফিট করা
+          const bounds = new maplibregl.LngLatBounds();
+          const extendBounds = (coords) => {
+            if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+              bounds.extend(coords);
+            } else {
+              coords.forEach(extendBounds);
+            }
+          };
+
+          if (data.type === 'FeatureCollection') {
+            data.features.forEach(f => extendBounds(f.geometry.coordinates));
+          } else if (data.type === 'Feature') {
+            extendBounds(data.geometry.coordinates);
+          } else if (data.coordinates) {
+            extendBounds(data.coordinates);
+          }
+
+          if (!bounds.isEmpty()) {
+            map.fitBounds(bounds, {
+              padding: 40,
+              duration: 0
+            });
+          }
+
+          return; // সফল হলে লুপ বন্ধ
+        } catch (err) {
+          console.warn('GeoJSON load failed for:', url, err);
+        }
+      }
+    }
+
+    map.on('load', loadBangladeshGeoBorder);
+  </script>
+</body>
+</html>
