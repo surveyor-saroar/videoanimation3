@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Bangladesh High-Res Border</title>
+  <title>videoanimation3 - Gopalganj to Benapole Road Animation (15s)</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Mina:wght@400;700&display=swap" rel="stylesheet" />
 
   <style>
     * {
@@ -20,6 +21,7 @@
       height: 100%;
       overflow: hidden;
       background-color: #1b222c;
+      font-family: 'Mina', sans-serif;
     }
 
     #map {
@@ -29,13 +31,43 @@
       height: 100vh;
       background-color: #1b222c;
     }
+
+    .place-label {
+      color: #fef08a;
+      font-family: 'Mina', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .place-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fde047;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
+      margin: 3px auto 0;
+    }
   </style>
 </head>
 <body>
   <div id="map"></div>
 
   <script>
+    // স্থানাঙ্ক: [longitude, latitude]
+    const GOPALGANJ = [89.8266, 23.0051];
+    const BENAPOLE  = [88.8950, 23.0442];
+    const MID_POINT = [89.3608, 23.0250];
+
     const GEOBOUNDARIES_BGD_API = 'https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM0/';
+    const OSRM_ROUTE_API = `https://router.project-osrm.org/route/v1/driving/${GOPALGANJ[0]},${GOPALGANJ[1]};${BENAPOLE[0]},${BENAPOLE[1]}?overview=full&geometries=geojson`;
 
     const map = new maplibregl.Map({
       container: 'map',
@@ -65,10 +97,11 @@
           }
         ]
       },
-      center: [90.3563, 23.685],
-      zoom: 6.5,
-      pitch: 0,
-      bearing: 0,
+      // শুরুতে কম জুম, হালকা টিল্ট ও রোটেশন
+      center: [89.55, 22.85],
+      zoom: 6.7,
+      pitch: 28,
+      bearing: -12,
       interactive: false,
       fadeDuration: 0,
       crossSourceCollisions: false,
@@ -76,76 +109,126 @@
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     });
 
-    function extendBoundsFromCoords(bounds, coords) {
-      if (!Array.isArray(coords)) return;
-      if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
-        bounds.extend(coords);
-        return;
-      }
-      for (let i = 0; i < coords.length; i++) {
-        extendBoundsFromCoords(bounds, coords[i]);
-      }
-    }
+    function addPlaceMarker(coords, labelText) {
+      const wrapper = document.createElement('div');
+      wrapper.style.textAlign = 'center';
 
-    function fitToGeoJson(geojson) {
-      const bounds = new maplibregl.LngLatBounds();
+      const label = document.createElement('div');
+      label.className = 'place-label';
+      label.textContent = labelText;
 
-      const walkGeometry = (geom) => {
-        if (!geom) return;
-        if (geom.type === 'GeometryCollection' && Array.isArray(geom.geometries)) {
-          geom.geometries.forEach(walkGeometry);
-        } else if (geom.coordinates) {
-          extendBoundsFromCoords(bounds, geom.coordinates);
-        }
-      };
+      const dot = document.createElement('div');
+      dot.className = 'place-dot';
 
-      if (geojson.type === 'FeatureCollection' && Array.isArray(geojson.features)) {
-        geojson.features.forEach((f) => walkGeometry(f.geometry));
-      } else if (geojson.type === 'Feature') {
-        walkGeometry(geojson.geometry);
-      } else {
-        walkGeometry(geojson);
-      }
+      wrapper.appendChild(label);
+      wrapper.appendChild(dot);
 
-      if (!bounds.isEmpty()) {
-        map.fitBounds(bounds, {
-          padding: 36,
-          duration: 0
-        });
-      }
+      new maplibregl.Marker({ element: wrapper, anchor: 'bottom' })
+        .setLngLat(coords)
+        .addTo(map);
     }
 
     async function fetchGeoBoundariesBgd() {
       const metaRes = await fetch(GEOBOUNDARIES_BGD_API, { cache: 'no-store' });
-      if (!metaRes.ok) {
-        throw new Error(`geoBoundaries API error: ${metaRes.status}`);
-      }
-
+      if (!metaRes.ok) throw new Error('geoBoundaries API error');
       const meta = await metaRes.json();
-      const candidateUrls = [
-        meta.gjDownloadURL,
-        meta.staticDownloadLink,
-        meta.simplifiedGeometryGeoJSON
-      ].filter(Boolean);
-
-      for (const url of candidateUrls) {
+      const urls = [meta.gjDownloadURL, meta.staticDownloadLink, meta.simplifiedGeometryGeoJSON].filter(Boolean);
+      for (const url of urls) {
         try {
           const res = await fetch(url, { cache: 'no-store' });
           if (!res.ok) continue;
-          const data = await res.json();
-          if (data && (data.type === 'FeatureCollection' || data.type === 'Feature' || data.coordinates)) {
-            return data;
-          }
+          return await res.json();
         } catch (_) {}
       }
+      return null;
+    }
 
-      throw new Error('geoBoundaries GeoJSON download failed');
+    async function fetchRoadRoute() {
+      try {
+        const res = await fetch(OSRM_ROUTE_API, { cache: 'no-store' });
+        if (!res.ok) throw new Error('OSRM error');
+        const json = await res.json();
+        if (json.routes && json.routes[0] && json.routes[0].geometry) {
+          return {
+            type: 'Feature',
+            properties: { name: 'Gopalganj to Benapole Road' },
+            geometry: json.routes[0].geometry
+          };
+        }
+      } catch (err) {
+        console.warn('OSRM route fallback used:', err);
+      }
+
+      // নেটওয়ার্ক সমস্যায় ফলব্যাক লাইন
+      return {
+        type: 'Feature',
+        properties: { name: 'Gopalganj to Benapole Fallback' },
+        geometry: {
+          type: 'LineString',
+          coordinates: [GOPALGANJ, MID_POINT, BENAPOLE]
+        }
+      };
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    // ১৫ সেকেন্ডে কম জুম + রোটেশন + টিল্ট থেকে ধীরে ধীরে বেনাপোলে জুম-ইন
+    function start15SecondCameraAnimation() {
+      const DURATION_MS = 15000;
+      const startTime = performance.now();
+
+      const startCenter = [89.55, 22.85];
+      const endCenter   = BENAPOLE;
+
+      const startZoom = 6.7;
+      const endZoom   = 12.2;
+
+      const startPitch = 28;
+      const endPitch   = 18;
+
+      const startBearing = -12;
+      const endBearing   = 6;
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const p = Math.min(1, elapsed / DURATION_MS);
+        const e = easeInOutCubic(p);
+
+        // হালকা স্বাভাবিক দোলানো ভাব (কাপুনি ছাড়া স্মুথ সাইন ওয়েভ)
+        const gentleWave = Math.sin(p * Math.PI);
+
+        map.jumpTo({
+          center: [
+            lerp(startCenter[0], endCenter[0], e),
+            lerp(startCenter[1], endCenter[1], e)
+          ],
+          zoom: lerp(startZoom, endZoom, e),
+          pitch: lerp(startPitch, endPitch, e) + gentleWave * 3,
+          bearing: lerp(startBearing, endBearing, e) + gentleWave * 2
+        });
+
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        }
+      }
+
+      requestAnimationFrame(frame);
     }
 
     map.on('load', async () => {
-      try {
-        const bgdGeoJson = await fetchGeoBoundariesBgd();
+      const [bgdGeoJson, roadFeature] = await Promise.all([
+        fetchGeoBoundariesBgd().catch(() => null),
+        fetchRoadRoute()
+      ]);
 
+      // ১. বাংলাদেশের হাই-রেজোলিউশন বর্ডার লাইন (সূক্ষ্ম ও পরিষ্কার)
+      if (bgdGeoJson) {
         map.addSource('bgd-border', {
           type: 'geojson',
           data: bgdGeoJson
@@ -161,15 +244,56 @@
           },
           paint: {
             'line-color': '#f5b942',
-            'line-width': 1.6,
-            'line-opacity': 1
+            'line-width': 1.2,
+            'line-opacity': 0.75
           }
         });
-
-        fitToGeoJson(bgdGeoJson);
-      } catch (err) {
-        console.error('Failed to load geoBoundaries ADM0:', err);
       }
+
+      // ২. গোপালগঞ্জ ও বেনাপোল রোড (হালকা চিকন হলুদ রোড লাইন)
+      map.addSource('gopalganj-benapole-road', {
+        type: 'geojson',
+        data: roadFeature
+      });
+
+      // হালকা সফট আন্ডার-গ্লো (খুবই মৃদু, যাতে স্যাটেলাইটে লাইন স্পষ্ট থাকে)
+      map.addLayer({
+        id: 'road-soft-glow',
+        type: 'line',
+        source: 'gopalganj-benapole-road',
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round'
+        },
+        paint: {
+          'line-color': '#fde047',
+          'line-width': 4.5,
+          'line-opacity': 0.22
+        }
+      });
+
+      // মূল হালকা চিকন হলুদ রোড লাইন
+      map.addLayer({
+        id: 'road-thin-yellow',
+        type: 'line',
+        source: 'gopalganj-benapole-road',
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round'
+        },
+        paint: {
+          'line-color': '#fef08a',
+          'line-width': 1.8,
+          'line-opacity': 0.95
+        }
+      });
+
+      // ৩. গোপালগঞ্জ ও বেনাপোল মার্কার লেবেল
+      addPlaceMarker(GOPALGANJ, 'গোপালগঞ্জ');
+      addPlaceMarker(BENAPOLE, 'বেনাপোল');
+
+      // ৪. ১৫ সেকেন্ডের ক্যামেরা অ্যানিমেশন শুরু
+      start15SecondCameraAnimation();
     });
   </script>
 </body>
