@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Bangladesh Color, Deep Grey Mask & Highlighted Lines</title>
+  <title>videoanimation3 - Bangladesh Color, Neighbors Grey & Borders</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -37,6 +37,7 @@
     const BGD_CENTER = [90.3563, 23.6850];
     const GEOBOUNDARIES_BGD_API = 'https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM0/';
 
+    // হাই-রেজোলিউশন বিশ্ব/অঞ্চল বর্ডার ও ডিস্ট্রিক্ট (ADM1/ADM2) GeoJSON সোর্সসমূহ
     const WORLD_COUNTRIES_URLS = [
       'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson',
       'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson'
@@ -198,6 +199,7 @@
       return a + (b - a) * t;
     }
 
+    // ০–১০ সেকেন্ড পর্যন্ত টিল্ট ও রোটেশন বজায় রেখে নিচ থেকে জুম, তারপর ওপরে সেট
     function startTimedSequence(targetCenter, targetZoom) {
       const TILT_ROTATE_DURATION_MS = 10000;
       const SETTLE_DURATION_MS = 1800;
@@ -224,14 +226,19 @@
           const e = easeInOutCubic(p);
           const wave = Math.sin(p * Math.PI);
 
+          const curCenter = [
+            lerp(startCenter[0], targetCenter[0], e),
+            lerp(startCenter[1], targetCenter[1], e)
+          ];
+          const curZoom = lerp(startZoom, targetZoom, e);
+          const curPitch = lerp(startPitch, end10sPitch, e) + wave * 3;
+          const curBearing = lerp(startBearing, end10sBearing, e) + wave * 4;
+
           map.jumpTo({
-            center: [
-              lerp(startCenter[0], targetCenter[0], e),
-              lerp(startCenter[1], targetCenter[1], e)
-            ],
-            zoom: lerp(startZoom, targetZoom, e),
-            pitch: lerp(startPitch, end10sPitch, e) + wave * 3,
-            bearing: lerp(startBearing, end10sBearing, e) + wave * 4
+            center: curCenter,
+            zoom: curZoom,
+            pitch: curPitch,
+            bearing: curBearing
           });
 
           requestAnimationFrame(frame);
@@ -269,7 +276,7 @@
 
         const maskGeoJson = buildWorldMaskGeoJson(bgdGeoJson);
 
-        // ১. বাইরের দেশগুলোর আরও গভীর গ্রে-মাস্ক (বাংলাদেশের ভেতর রঙিন থাকবে)
+        // ১. বাইরের দেশগুলোর গ্রে-মাস্ক (স্যাটেলাইট ডিটেইল রেখে গ্রে টোন)
         map.addSource('outside-mask-source', {
           type: 'geojson',
           data: maskGeoJson
@@ -280,12 +287,12 @@
           type: 'fill',
           source: 'outside-mask-source',
           paint: {
-            'fill-color': '#475569',
-            'fill-opacity': 0.78
+            'fill-color': '#64748b',
+            'fill-opacity': 0.58
           }
         });
 
-        // ২. সকল দেশের বর্ডার লাইন (আরও স্পষ্ট গ্রে)
+        // ২. সকল দেশের বর্ডার লাইন (গ্রে)
         if (worldCountries) {
           map.addSource('world-countries-source', {
             type: 'geojson',
@@ -301,34 +308,18 @@
               'line-cap': 'round'
             },
             paint: {
-              'line-color': '#e2e8f0',
-              'line-width': 1.5,
-              'line-opacity': 0.92
+              'line-color': '#cbd5e1',
+              'line-width': 1.1,
+              'line-opacity': 0.85
             }
           });
         }
 
-        // ৩. ভেতরের ডিস্ট্রিক্ট / অ্যাডমিন ও চিকন ম্যাপ লাইন (হাইলাইটেড গ্রে)
+        // ৩. ভেতরের ডিস্ট্রিক্ট / অ্যাডমিন ও ম্যাপ লাইন (গ্রে)
         if (adminLines) {
           map.addSource('admin-lines-source', {
             type: 'geojson',
             data: adminLines
-          });
-
-          // হালকা গ্লো/আউটলাইন দিয়ে চিকন লাইনগুলো ফুটিয়ে তোলা
-          map.addLayer({
-            id: 'admin-internal-lines-glow',
-            type: 'line',
-            source: 'admin-lines-source',
-            layout: {
-              'line-join': 'round',
-              'line-cap': 'round'
-            },
-            paint: {
-              'line-color': '#334155',
-              'line-width': 2.2,
-              'line-opacity': 0.45
-            }
           });
 
           map.addLayer({
@@ -340,14 +331,14 @@
               'line-cap': 'round'
             },
             paint: {
-              'line-color': '#f1f5f9',
-              'line-width': 1.15,
-              'line-opacity': 0.95
+              'line-color': '#94a3b8',
+              'line-width': 0.75,
+              'line-opacity': 0.7
             }
           });
         }
 
-        // বাংলাদেশের হলুদ বর্ডার লাইনটি সম্পূর্ণ মুছে ফেলা হয়েছে
+        // বাংলাদেশের হলুদ বর্ডার লাইনটি মুছে ফেলা হয়েছে
 
         const bounds = getGeoJsonBounds(bgdGeoJson);
         const targetCenter = bounds.isEmpty()
@@ -361,7 +352,7 @@
 
         startTimedSequence(targetCenter, targetZoom);
       } catch (err) {
-        console.error('Failed to render updated map:', err);
+        console.error('Failed to render updated Bangladesh/grey map:', err);
       }
     });
   </script>
