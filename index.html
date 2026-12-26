@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Bangladesh Color, Neighbors Grey & Borders</title>
+  <title>videoanimation3 - Bangladesh High-Res Border</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -19,7 +19,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0f141d;
+      background-color: #1b222c;
     }
 
     #map {
@@ -27,6 +27,7 @@
       inset: 0;
       width: 100vw;
       height: 100vh;
+      background-color: #1b222c;
     }
   </style>
 </head>
@@ -34,19 +35,7 @@
   <div id="map"></div>
 
   <script>
-    const BGD_CENTER = [90.3563, 23.6850];
     const GEOBOUNDARIES_BGD_API = 'https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM0/';
-
-    // হাই-রেজোলিউশন বিশ্ব/অঞ্চল বর্ডার ও ডিস্ট্রিক্ট (ADM1/ADM2) GeoJSON সোর্সসমূহ
-    const WORLD_COUNTRIES_URLS = [
-      'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson',
-      'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson'
-    ];
-
-    const ADMIN_LINES_URLS = [
-      'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces_lines.geojson',
-      'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_boundary_lines_land.geojson'
-    ];
 
     const map = new maplibregl.Map({
       container: 'map',
@@ -68,68 +57,24 @@
             type: 'raster',
             source: 'esri-satellite',
             minzoom: 0,
-            maxzoom: 19
-          }
-        ]
-      },
-      center: [90.3563, 20.4],
-      zoom: 4.5,
-      pitch: 36,
-      bearing: -14,
-      interactive: false,
-      fadeDuration: 0,
-      pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
-    });
-
-    function extractRings(geometry) {
-      if (!geometry) return [];
-      if (geometry.type === 'Polygon') return geometry.coordinates;
-      if (geometry.type === 'MultiPolygon') return geometry.coordinates.flat();
-      if (geometry.type === 'GeometryCollection' && Array.isArray(geometry.geometries)) {
-        return geometry.geometries.flatMap(extractRings);
-      }
-      return [];
-    }
-
-    function buildWorldMaskGeoJson(bgdGeoJson) {
-      const worldRing = [
-        [-180, -85],
-        [180, -85],
-        [180, 85],
-        [-180, 85],
-        [-180, -85]
-      ];
-
-      const holes = [];
-      const features = bgdGeoJson.type === 'FeatureCollection'
-        ? bgdGeoJson.features
-        : bgdGeoJson.type === 'Feature'
-          ? [bgdGeoJson]
-          : [{ type: 'Feature', geometry: bgdGeoJson }];
-
-      for (const feat of features) {
-        const rings = extractRings(feat.geometry);
-        for (const ring of rings) {
-          if (Array.isArray(ring) && ring.length >= 4) {
-            holes.push(ring);
-          }
-        }
-      }
-
-      return {
-        type: 'FeatureCollection',
-        features: [
-          {
-            type: 'Feature',
-            properties: { mask: 'outside-bangladesh' },
-            geometry: {
-              type: 'Polygon',
-              coordinates: [worldRing, ...holes]
+            maxzoom: 19,
+            paint: {
+              'raster-fade-duration': 0,
+              'raster-opacity': 1
             }
           }
         ]
-      };
-    }
+      },
+      center: [90.3563, 23.685],
+      zoom: 6.5,
+      pitch: 0,
+      bearing: 0,
+      interactive: false,
+      fadeDuration: 0,
+      crossSourceCollisions: false,
+      renderWorldCopies: false,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    });
 
     function extendBoundsFromCoords(bounds, coords) {
       if (!Array.isArray(coords)) return;
@@ -137,32 +82,53 @@
         bounds.extend(coords);
         return;
       }
-      coords.forEach(c => extendBoundsFromCoords(bounds, c));
+      for (let i = 0; i < coords.length; i++) {
+        extendBoundsFromCoords(bounds, coords[i]);
+      }
     }
 
-    function getGeoJsonBounds(geojson) {
+    function fitToGeoJson(geojson) {
       const bounds = new maplibregl.LngLatBounds();
-      const walk = (geom) => {
+
+      const walkGeometry = (geom) => {
         if (!geom) return;
-        if (geom.type === 'GeometryCollection') {
-          geom.geometries.forEach(walk);
+        if (geom.type === 'GeometryCollection' && Array.isArray(geom.geometries)) {
+          geom.geometries.forEach(walkGeometry);
         } else if (geom.coordinates) {
           extendBoundsFromCoords(bounds, geom.coordinates);
         }
       };
 
-      if (geojson.type === 'FeatureCollection') {
-        geojson.features.forEach(f => walk(f.geometry));
+      if (geojson.type === 'FeatureCollection' && Array.isArray(geojson.features)) {
+        geojson.features.forEach((f) => walkGeometry(f.geometry));
       } else if (geojson.type === 'Feature') {
-        walk(geojson.geometry);
+        walkGeometry(geojson.geometry);
       } else {
-        walk(geojson);
+        walkGeometry(geojson);
       }
-      return bounds;
+
+      if (!bounds.isEmpty()) {
+        map.fitBounds(bounds, {
+          padding: 36,
+          duration: 0
+        });
+      }
     }
 
-    async function fetchFirstAvailableGeoJson(urls) {
-      for (const url of urls) {
+    async function fetchGeoBoundariesBgd() {
+      const metaRes = await fetch(GEOBOUNDARIES_BGD_API, { cache: 'no-store' });
+      if (!metaRes.ok) {
+        throw new Error(`geoBoundaries API error: ${metaRes.status}`);
+      }
+
+      const meta = await metaRes.json();
+      const candidateUrls = [
+        meta.gjDownloadURL,
+        meta.staticDownloadLink,
+        meta.simplifiedGeometryGeoJSON
+      ].filter(Boolean);
+
+      for (const url of candidateUrls) {
         try {
           const res = await fetch(url, { cache: 'no-store' });
           if (!res.ok) continue;
@@ -172,187 +138,37 @@
           }
         } catch (_) {}
       }
-      return null;
-    }
 
-    async function fetchGeoBoundariesBgd() {
-      const metaRes = await fetch(GEOBOUNDARIES_BGD_API, { cache: 'no-store' });
-      if (!metaRes.ok) throw new Error(`API error: ${metaRes.status}`);
-      const meta = await metaRes.json();
-
-      const urls = [
-        meta.gjDownloadURL,
-        meta.staticDownloadLink,
-        meta.simplifiedGeometryGeoJSON
-      ].filter(Boolean);
-
-      const data = await fetchFirstAvailableGeoJson(urls);
-      if (!data) throw new Error('GeoJSON download failed');
-      return data;
-    }
-
-    function easeInOutCubic(t) {
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    }
-
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    // ০–১০ সেকেন্ড পর্যন্ত টিল্ট ও রোটেশন বজায় রেখে নিচ থেকে জুম, তারপর ওপরে সেট
-    function startTimedSequence(targetCenter, targetZoom) {
-      const TILT_ROTATE_DURATION_MS = 10000;
-      const SETTLE_DURATION_MS = 1800;
-      const startTime = performance.now();
-
-      const startCenter = [targetCenter[0], targetCenter[1] - 3.2];
-      const startZoom = Math.max(3.8, targetZoom - 2.1);
-      const startPitch = 36;
-      const startBearing = -14;
-
-      const end10sPitch = 22;
-      const end10sBearing = 10;
-
-      const finalCenter = [targetCenter[0], targetCenter[1] + 0.12];
-      const finalZoom = targetZoom;
-      const finalPitch = 0;
-      const finalBearing = 0;
-
-      function frame(now) {
-        const elapsed = now - startTime;
-
-        if (elapsed <= TILT_ROTATE_DURATION_MS) {
-          const p = elapsed / TILT_ROTATE_DURATION_MS;
-          const e = easeInOutCubic(p);
-          const wave = Math.sin(p * Math.PI);
-
-          const curCenter = [
-            lerp(startCenter[0], targetCenter[0], e),
-            lerp(startCenter[1], targetCenter[1], e)
-          ];
-          const curZoom = lerp(startZoom, targetZoom, e);
-          const curPitch = lerp(startPitch, end10sPitch, e) + wave * 3;
-          const curBearing = lerp(startBearing, end10sBearing, e) + wave * 4;
-
-          map.jumpTo({
-            center: curCenter,
-            zoom: curZoom,
-            pitch: curPitch,
-            bearing: curBearing
-          });
-
-          requestAnimationFrame(frame);
-          return;
-        }
-
-        const settleP = Math.min(1, (elapsed - TILT_ROTATE_DURATION_MS) / SETTLE_DURATION_MS);
-        const settleE = easeInOutCubic(settleP);
-
-        map.jumpTo({
-          center: [
-            lerp(targetCenter[0], finalCenter[0], settleE),
-            lerp(targetCenter[1], finalCenter[1], settleE)
-          ],
-          zoom: finalZoom,
-          pitch: lerp(end10sPitch, finalPitch, settleE),
-          bearing: lerp(end10sBearing, finalBearing, settleE)
-        });
-
-        if (settleP < 1) {
-          requestAnimationFrame(frame);
-        }
-      }
-
-      requestAnimationFrame(frame);
+      throw new Error('geoBoundaries GeoJSON download failed');
     }
 
     map.on('load', async () => {
       try {
-        const [bgdGeoJson, worldCountries, adminLines] = await Promise.all([
-          fetchGeoBoundariesBgd(),
-          fetchFirstAvailableGeoJson(WORLD_COUNTRIES_URLS),
-          fetchFirstAvailableGeoJson(ADMIN_LINES_URLS)
-        ]);
+        const bgdGeoJson = await fetchGeoBoundariesBgd();
 
-        const maskGeoJson = buildWorldMaskGeoJson(bgdGeoJson);
-
-        // ১. বাইরের দেশগুলোর গ্রে-মাস্ক (স্যাটেলাইট ডিটেইল রেখে গ্রে টোন)
-        map.addSource('outside-mask-source', {
+        map.addSource('bgd-border', {
           type: 'geojson',
-          data: maskGeoJson
+          data: bgdGeoJson
         });
 
         map.addLayer({
-          id: 'outside-bangladesh-grey-mask',
-          type: 'fill',
-          source: 'outside-mask-source',
+          id: 'bgd-border-line',
+          type: 'line',
+          source: 'bgd-border',
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round'
+          },
           paint: {
-            'fill-color': '#64748b',
-            'fill-opacity': 0.58
+            'line-color': '#f5b942',
+            'line-width': 1.6,
+            'line-opacity': 1
           }
         });
 
-        // ২. সকল দেশের বর্ডার লাইন (গ্রে)
-        if (worldCountries) {
-          map.addSource('world-countries-source', {
-            type: 'geojson',
-            data: worldCountries
-          });
-
-          map.addLayer({
-            id: 'world-countries-grey-border',
-            type: 'line',
-            source: 'world-countries-source',
-            layout: {
-              'line-join': 'round',
-              'line-cap': 'round'
-            },
-            paint: {
-              'line-color': '#cbd5e1',
-              'line-width': 1.1,
-              'line-opacity': 0.85
-            }
-          });
-        }
-
-        // ৩. ভেতরের ডিস্ট্রিক্ট / অ্যাডমিন ও ম্যাপ লাইন (গ্রে)
-        if (adminLines) {
-          map.addSource('admin-lines-source', {
-            type: 'geojson',
-            data: adminLines
-          });
-
-          map.addLayer({
-            id: 'admin-internal-grey-lines',
-            type: 'line',
-            source: 'admin-lines-source',
-            layout: {
-              'line-join': 'round',
-              'line-cap': 'round'
-            },
-            paint: {
-              'line-color': '#94a3b8',
-              'line-width': 0.75,
-              'line-opacity': 0.7
-            }
-          });
-        }
-
-        // বাংলাদেশের হলুদ বর্ডার লাইনটি মুছে ফেলা হয়েছে
-
-        const bounds = getGeoJsonBounds(bgdGeoJson);
-        const targetCenter = bounds.isEmpty()
-          ? BGD_CENTER
-          : [bounds.getCenter().lng, bounds.getCenter().lat];
-
-        const tempCamera = map.cameraForBounds(bounds, { padding: 48 });
-        const targetZoom = (tempCamera && typeof tempCamera.zoom === 'number')
-          ? tempCamera.zoom
-          : 6.4;
-
-        startTimedSequence(targetCenter, targetZoom);
+        fitToGeoJson(bgdGeoJson);
       } catch (err) {
-        console.error('Failed to render updated Bangladesh/grey map:', err);
+        console.error('Failed to load geoBoundaries ADM0:', err);
       }
     });
   </script>
