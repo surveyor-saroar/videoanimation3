@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Bangladesh GeoBorder</title>
+  <title>videoanimation3 - Bangladesh High-Res GeoBorder</title>
 
   <!-- MapLibre GL JS v4.7.1 -->
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
@@ -68,74 +68,108 @@
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     });
 
-    // GitHub থেকে সরাসরি বাংলাদেশের আসল GeoJSON বর্ডার সোর্স
-    const geoJsonSources = [
-      'https://raw.githubusercontent.com/johan/world.geo.json/master/countries/BGD.geo.json',
-      'https://raw.githubusercontent.com/glynnbird/countriesgeojson/master/bangladesh.geojson'
+    // High-Resolution (Detailed ADM0) GeoJSON সোর্সসমূহ (geoBoundaries ও GADM)
+    const highResGeoJsonSources = [
+      // ১. geoBoundaries API থেকে সরাসরি হাই-রেজোলিউশন Full ADM0 (সবচেয়ে সূক্ষ্ম)
+      {
+        type: 'api',
+        url: 'https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM0/'
+      },
+      // ২. GADM v4.1 (বাংলাদেশ ADM0 হাই-রেজোলিউশন GeoJSON)
+      {
+        type: 'direct',
+        url: 'https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_BGD_0.json'
+      },
+      // ৩. geoBoundaries GitHub (Full High-Res ADM0)
+      {
+        type: 'direct',
+        url: 'https://github.com/wmgeolab/geoBoundaries/raw/main/releaseData/gbOpen/BGD/ADM0/geoBoundaries-BGD-ADM0.geojson'
+      }
     ];
 
-    async function loadBangladeshGeoBorder() {
-      for (const url of geoJsonSources) {
+    async function fetchGeoJsonData() {
+      for (const source of highResGeoJsonSources) {
         try {
-          const response = await fetch(url);
-          if (!response.ok) continue;
-          const data = await response.json();
+          let targetUrl = source.url;
 
-          // জিওবর্ডার সোর্স যোগ করা
-          map.addSource('bangladesh-border', {
-            type: 'geojson',
-            data: data
-          });
-
-          // শুধুমাত্র হলুদ/অ্যাম্বার জিওবর্ডার লাইন
-          map.addLayer({
-            id: 'bangladesh-border-line',
-            type: 'line',
-            source: 'bangladesh-border',
-            layout: {
-              'line-join': 'round',
-              'line-cap': 'round'
-            },
-            paint: {
-              'line-color': '#facc15',
-              'line-width': 2.5,
-              'line-opacity': 1
-            }
-          });
-
-          // কোনো অ্যানিমেশন ছাড়াই বর্ডার অনুযায়ী ম্যাপ ফিট করা
-          const bounds = new maplibregl.LngLatBounds();
-          const extendBounds = (coords) => {
-            if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
-              bounds.extend(coords);
-            } else {
-              coords.forEach(extendBounds);
-            }
-          };
-
-          if (data.type === 'FeatureCollection') {
-            data.features.forEach(f => extendBounds(f.geometry.coordinates));
-          } else if (data.type === 'Feature') {
-            extendBounds(data.geometry.coordinates);
-          } else if (data.coordinates) {
-            extendBounds(data.coordinates);
+          if (source.type === 'api') {
+            const apiRes = await fetch(source.url);
+            if (!apiRes.ok) continue;
+            const meta = await apiRes.json();
+            // gjDownloadURL হলো হাই-রেজোলিউশন (unsimplified) ফাইল
+            targetUrl = meta.gjDownloadURL || meta.simplifiedGeometryGeoJSON;
+            if (!targetUrl) continue;
           }
 
-          if (!bounds.isEmpty()) {
-            map.fitBounds(bounds, {
-              padding: 40,
-              duration: 0
-            });
-          }
-
-          return; // সফল হলে লুপ বন্ধ
+          const geoRes = await fetch(targetUrl);
+          if (!geoRes.ok) continue;
+          return await geoRes.json();
         } catch (err) {
-          console.warn('GeoJSON load failed for:', url, err);
+          console.warn('Source load failed:', source.url, err);
         }
+      }
+      return null;
+    }
+
+    async function loadBangladeshHighResBorder() {
+      const data = await fetchGeoJsonData();
+      if (!data) {
+        console.error('হাই-রেজোলিউশন GeoJSON লোড করা যায়নি।');
+        return;
+      }
+
+      map.addSource('bangladesh-border', {
+        type: 'geojson',
+        data: data
+      });
+
+      // ছবির মতো চিকন, সূক্ষ্ম সোনালি-হলুদ বর্ডার লাইন (ভেতরে কোনো fill নেই)
+      map.addLayer({
+        id: 'bangladesh-border-line',
+        type: 'line',
+        source: 'bangladesh-border',
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round'
+        },
+        paint: {
+          'line-color': '#f5b942',
+          'line-width': 1.5,
+          'line-opacity': 1
+        }
+      });
+
+      // কোনো অ্যানিমেশন ছাড়াই বর্ডার অনুযায়ী ম্যাপ ফিট করা
+      const bounds = new maplibregl.LngLatBounds();
+      const extendBounds = (coords) => {
+        if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+          bounds.extend(coords);
+        } else if (Array.isArray(coords)) {
+          coords.forEach(extendBounds);
+        }
+      };
+
+      if (data.type === 'FeatureCollection') {
+        data.features.forEach(f => {
+          if (f.geometry && f.geometry.coordinates) {
+            extendBounds(f.geometry.coordinates);
+          }
+        });
+      } else if (data.type === 'Feature' && data.geometry) {
+        extendBounds(data.geometry.coordinates);
+      } else if (data.coordinates) {
+        extendBounds(data.coordinates);
+      }
+
+      if (!bounds.isEmpty()) {
+        map.fitBounds(bounds, {
+          padding: 40,
+          duration: 0
+        });
       }
     }
 
-    map.on('load', loadBangladeshGeoBorder);
+    map.on('load', loadBangladeshHighResBorder);
   </script>
 </body>
 </html>
