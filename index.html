@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Fullscreen Video Transition</title>
+  <title>videoanimation3 - Smooth 7s Route & Diagonal Blur Video</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -78,6 +78,7 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
+      will-change: transform;
     }
 
     .ref-arrow-pulse-ring {
@@ -113,6 +114,7 @@
       height: 18px;
       display: block;
       transform-origin: center center;
+      will-change: transform;
     }
 
     /* বাম থেকে ডানে স্লাইডিং কিলোমিটার টোস্ট */
@@ -174,7 +176,7 @@
       overflow: hidden;
       opacity: 0;
       pointer-events: none;
-      transform: scale(1.12) skewX(-6deg);
+      transform: scale(1.06) skewX(-8deg);
       filter: blur(10px);
       transition:
         opacity 0.25s ease-out,
@@ -192,12 +194,12 @@
     #videoStage.exit-cut {
       opacity: 0;
       pointer-events: none;
-      transform: scale(1.08) skewX(8deg);
+      transform: scale(1.06) skewX(8deg);
       filter: blur(12px);
       transition:
-        opacity 0.2s ease-in,
-        transform 0.35s ease-in,
-        filter 0.35s ease-in;
+        opacity 0.22s ease-in,
+        transform 0.38s ease-in,
+        filter 0.38s ease-in;
     }
 
     #introVideo {
@@ -212,40 +214,18 @@
       transform-origin: center center;
     }
 
-    /* ইফেক্ট ১: ডায়াগোনাল ব্লার ও শেক */
-    .fx-diag-shake #introVideo {
-      animation: diagBlurShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    /* ডায়াগোনাল মোশন ব্লার (শেক ছাড়া) */
+    .fx-diag-blur #introVideo {
+      animation: diagMotionBlur 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    @keyframes diagBlurShake {
-      0% { transform: translate(0, 0) scale(1.04) skewX(-8deg); filter: blur(6px); }
-      25% { transform: translate(-10px, 8px) scale(1.08) skewX(-14deg); filter: blur(10px); }
-      55% { transform: translate(11px, -9px) scale(1.07) skewX(12deg); filter: blur(8px); }
-      80% { transform: translate(-5px, 4px) scale(1.03) skewX(-5deg); filter: blur(3px); }
-      100% { transform: translate(0, 0) scale(1) skewX(0deg); filter: blur(0px); }
+    @keyframes diagMotionBlur {
+      0%   { transform: scale(1.05) skewX(-12deg); filter: blur(9px); }
+      50%  { transform: scale(1.03) skewX(9deg);  filter: blur(6px); }
+      100% { transform: scale(1) skewX(0deg);     filter: blur(0px); }
     }
 
-    /* ইফেক্ট ২: ফেড টু ব্ল্যাক / ডার্ক ফ্ল্যাশ */
-    .fx-dark-flash {
-      position: absolute;
-      inset: 0;
-      background: #000000;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 6;
-    }
-
-    .fx-dark-flash.active {
-      animation: darkFlashAnim 0.42s ease-in-out;
-    }
-
-    @keyframes darkFlashAnim {
-      0% { opacity: 0; }
-      45% { opacity: 0.96; }
-      100% { opacity: 0; }
-    }
-
-    /* ইফেক্ট ৩: বেগুনি/নীলচে কালার ওভারলে ফ্ল্যাশ */
+    /* বেগুনি/নীলচে কালার ওভারলে ফ্ল্যাশ */
     .fx-color-flash {
       position: absolute;
       inset: 0;
@@ -275,7 +255,6 @@
 
     <div id="videoStage">
       <video id="introVideo" src="video01.mp4" playsinline preload="auto" muted></video>
-      <div id="darkFlash" class="fx-dark-flash"></div>
       <div id="colorFlash" class="fx-color-flash"></div>
     </div>
   </div>
@@ -432,10 +411,10 @@
       return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [GOPALGANJ, MID_POINT, BENAPOLE] } };
     }
 
-    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
     const lerp = (a, b, t) => a + (b - a) * t;
 
-    function triggerClassOnce(el, className, duration = 500) {
+    function triggerClassOnce(el, className, duration = 550) {
       el.classList.remove(className);
       void el.offsetWidth;
       el.classList.add(className);
@@ -444,7 +423,7 @@
 
     function startCameraSequence(routeMetrics, arrowObj) {
       const totalKm = routeMetrics.totalKm;
-      const ROUTE_DURATION_MS = 10000;
+      const ROUTE_DURATION_MS = 7000;
       const ISO_DURATION_MS = 5000;
       const VIDEO_DURATION_MS = 15000;
 
@@ -453,40 +432,50 @@
       const kmToastEl = document.getElementById('kmToast');
       const videoStage = document.getElementById('videoStage');
       const introVideo = document.getElementById('introVideo');
-      const darkFlash = document.getElementById('darkFlash');
       const colorFlash = document.getElementById('colorFlash');
 
       let lastShownKm = 0;
       let showedTotal = false;
       let videoStarted = false;
       let videoFinished = false;
+      let lastHeading = 0;
 
       const fired = {
-        shake2: false,
-        dark8: false,
+        blur2: false,
         color13: false,
-        shake15: false
+        blur15: false
       };
 
       function frame(now) {
         const elapsed = now - startTime;
 
+        // ১. ০–৭ সেকেন্ড: গোপালগঞ্জ -> বেনাপোল (ঝাঁকুনি ছাড়া স্মুথ রান)
         if (elapsed <= ROUTE_DURATION_MS) {
           const p = elapsed / ROUTE_DURATION_MS;
-          const { point, heading } = sampleRouteAtDistance(routeMetrics, totalKm * p);
-          arrowObj.marker.setLngLat(point);
+          const e = easeInOutSine(p);
+          const distKm = totalKm * e;
+          const { point, heading } = sampleRouteAtDistance(routeMetrics, distKm);
 
-          const e = easeInOutCubic(p);
           const curBearing = lerp(-20, 0, e);
-          arrowObj.iconEl.style.transform = `rotate(${heading - curBearing}deg)`;
+          const smoothHeading = Number.isFinite(heading) ? heading : lastHeading;
+          lastHeading = smoothHeading;
 
-          const wholeKm = Math.floor(totalKm * p);
+          arrowObj.marker.setLngLat(point);
+          arrowObj.iconEl.style.transform = `rotate(${smoothHeading - curBearing}deg)`;
+
+          const wholeKm = Math.floor(distKm);
           if (wholeKm >= 1 && wholeKm > lastShownKm) {
             lastShownKm = wholeKm;
             showKmToast(`${toBanglaDigits(wholeKm)} কিলোমিটার`);
           }
 
-          map.jumpTo({ center: point, zoom: lerp(7.4, 12.2, e), pitch: lerp(28, 22, e), bearing: curBearing });
+          map.jumpTo({
+            center: point,
+            zoom: lerp(7.4, 12.2, e),
+            pitch: lerp(28, 22, e),
+            bearing: curBearing
+          });
+
           requestAnimationFrame(frame);
           return;
         }
@@ -500,17 +489,25 @@
         arrowObj.marker.setLngLat(BENAPOLE);
         const isoElapsed = elapsed - ROUTE_DURATION_MS;
 
+        // ২. ৭–১২ সেকেন্ড (৫ সেকেন্ড): বেনাপোল জুম ইন + ৫০% টিল্ট + ৯৫° রোটেশন
         if (isoElapsed <= ISO_DURATION_MS) {
           const p = isoElapsed / ISO_DURATION_MS;
-          const e = easeInOutCubic(p);
+          const e = easeInOutSine(p);
           const curBearing = lerp(0, 95, e);
           arrowObj.iconEl.style.transform = `rotate(${270 - curBearing}deg)`;
 
-          map.jumpTo({ center: BENAPOLE, zoom: lerp(12.2, 15.2, e), pitch: lerp(22, 45, e), bearing: curBearing });
+          map.jumpTo({
+            center: BENAPOLE,
+            zoom: lerp(12.2, 15.2, e),
+            pitch: lerp(22, 45, e),
+            bearing: curBearing
+          });
+
           requestAnimationFrame(frame);
           return;
         }
 
+        // ৩. ১২–২৭ সেকেন্ড (১৫ সেকেন্ড): ফুল-স্ক্রিন video01.mp4
         const vElapsed = isoElapsed - ISO_DURATION_MS;
 
         if (!videoStarted) {
@@ -530,21 +527,17 @@
           introVideo.playbackRate = 1.05;
         }
 
-        if (vElapsed >= 2000 && !fired.shake2) {
-          fired.shake2 = true;
-          triggerClassOnce(videoStage, 'fx-diag-shake', 460);
-        }
-        if (vElapsed >= 8000 && !fired.dark8) {
-          fired.dark8 = true;
-          triggerClassOnce(darkFlash, 'active', 440);
+        if (vElapsed >= 2000 && !fired.blur2) {
+          fired.blur2 = true;
+          triggerClassOnce(videoStage, 'fx-diag-blur', 540);
         }
         if (vElapsed >= 13000 && !fired.color13) {
           fired.color13 = true;
           triggerClassOnce(colorFlash, 'active', 500);
         }
-        if (vElapsed >= 14600 && !fired.shake15) {
-          fired.shake15 = true;
-          triggerClassOnce(videoStage, 'fx-diag-shake', 520);
+        if (vElapsed >= 14600 && !fired.blur15) {
+          fired.blur15 = true;
+          triggerClassOnce(videoStage, 'fx-diag-blur', 560);
         }
 
         if (vElapsed >= VIDEO_DURATION_MS && !videoFinished) {
