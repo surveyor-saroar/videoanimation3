@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Gopalganj to Benapole Adjusted Km Timeline</title>
+  <title>videoanimation3 - Gopalganj to Benapole + Dual-Glow Video Card</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -20,7 +20,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #1b222c;
+      background-color: #0b0f17;
       font-family: 'Mina', sans-serif;
     }
 
@@ -129,7 +129,7 @@
       pointer-events: none;
       opacity: 0;
       transform: translateX(-140%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
 
     .km-toast.show {
@@ -152,7 +152,7 @@
       font-weight: 700;
       opacity: 0;
       transform: translateY(8px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      transition: opacity 0.5s ease, transform 0.5s ease;
       pointer-events: none;
     }
 
@@ -160,12 +160,137 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    /* ১৫–৩০ সেকেন্ড: ডুয়াল-গ্লো বর্ডার কার্ডের ভেতরে video01.mp4 */
+    #videoStage {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(251, 146, 60, 0.18), transparent 48%),
+        rgba(7, 10, 18, 0.92);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+    }
+
+    #videoStage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .glow-card-wrap {
+      position: relative;
+      width: min(92vw, 1120px);
+      aspect-ratio: 16 / 9;
+      border-radius: 22px;
+      transform: perspective(1400px) rotateX(4deg) rotateY(-5deg) scale(0.94);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #videoStage.active .glow-card-wrap {
+      transform: perspective(1400px) rotateX(1.5deg) rotateY(-1.5deg) scale(1);
+    }
+
+    /* দুটি বিপরীত গ্লো (Cyan/Blue + Orange/Amber) বর্ডারের চারপাশে পালস করবে */
+    .glow-card-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.85), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(249, 115, 22, 0.85), transparent 44%),
+        conic-gradient(
+          from 0deg,
+          rgba(56, 189, 248, 0.85),
+          rgba(147, 51, 234, 0.35),
+          rgba(249, 115, 22, 0.9),
+          rgba(56, 189, 248, 0.85)
+        );
+      filter: blur(26px);
+      opacity: 0.78;
+      z-index: 0;
+      animation: dualGlowPulse 4.2s ease-in-out infinite;
+    }
+
+    /* শার্প ডুয়াল-কালার বর্ডার রিং */
+    .glow-card-ring {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 2.5px;
+      border-radius: 22px;
+      background: linear-gradient(
+        130deg,
+        rgba(56, 189, 248, 0.95) 0%,
+        rgba(148, 163, 184, 0.25) 50%,
+        rgba(251, 146, 60, 0.95) 100%
+      );
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      z-index: 1;
+      animation: borderPulseShift 4.2s ease-in-out infinite;
+    }
+
+    @keyframes dualGlowPulse {
+      0%, 100% {
+        transform: scale(0.98) rotate(0deg);
+        opacity: 0.68;
+      }
+      50% {
+        transform: scale(1.04) rotate(4deg);
+        opacity: 0.98;
+      }
+    }
+
+    @keyframes borderPulseShift {
+      0%, 100% {
+        filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55)) drop-shadow(0 0 6px rgba(251, 146, 60, 0.35));
+      }
+      50% {
+        filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.35)) drop-shadow(0 0 18px rgba(251, 146, 60, 0.72));
+      }
+    }
+
+    .glow-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #090d14;
+    }
+
+    #introVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #090d14;
+    }
   </style>
 </head>
 <body>
   <div id="map"></div>
   <div id="kmToast" class="km-toast">১ কিলোমিটার</div>
   <div id="cityBadge" class="city-badge">বেনাপোল শহর</div>
+
+  <!-- ১৫–৩০ সেকেন্ড: ডুয়াল-গ্লো বর্ডার কার্ডের ভেতরে video01.mp4 -->
+  <div id="videoStage">
+    <div class="glow-card-wrap">
+      <div class="glow-card-ring">
+        <div class="glow-card-inner">
+          <video id="introVideo" src="video01.mp4" playsinline preload="auto" muted></video>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const GOPALGANJ = [89.8266, 23.0051];
@@ -205,8 +330,8 @@
       },
       center: GOPALGANJ,
       zoom: 7.4,
-      pitch: 30,
-      bearing: -24,
+      pitch: 28,
+      bearing: -20,
       interactive: false,
       fadeDuration: 0,
       crossSourceCollisions: false,
@@ -387,46 +512,37 @@
     function startCameraSequence(routeMetrics, arrowObj) {
       const totalKm = routeMetrics.totalKm;
 
-      // পাথের আসল দূরত্ব অনুযায়ী টোটাল সময় অ্যাডজাস্ট (প্রতি কি.মি. ≈ 0.35 সেকেন্ড)
-      const ROUTE_DURATION_MS = Math.round(totalKm * 350);
-      // বেনাপোলে আসার পর জুম-আউট হয়ে নিচে নামার সময় (৫ সেকেন্ড)
-      const ZOOM_OUT_DOWN_MS = 5000;
-      // নিচ থেকে আস্তে আস্তে ওপরে উঠে আসার সময় (৭ সেকেন্ড)
-      const RISE_UP_MS = 7000;
+      const ROUTE_DURATION_MS = 10000;
+      const ISO_DURATION_MS = 5000;
+      const VIDEO_DURATION_MS = 15000;
 
       const startTime = performance.now();
       const badgeEl = document.getElementById('cityBadge');
+      const kmToastEl = document.getElementById('kmToast');
+      const videoStage = document.getElementById('videoStage');
+      const introVideo = document.getElementById('introVideo');
 
       const routeStartZoom = 7.4;
-      const routeEndZoom   = 12.6;
+      const routeEndZoom   = 12.2;
+      const isoEndZoom     = 15.2;
 
-      const routeStartPitch   = 30;
-      const routeEndPitch     = 24;
+      const routeStartPitch = 28;
+      const routeEndPitch   = 22;
+      const isoTargetPitch  = 45;
 
-      const routeStartBearing = -24;
-      const routeEndBearing   = 26;
-
-      // জুম আউট হয়ে নিচে নামার লক্ষ্য
-      const lowCenter  = [BENAPOLE[0], BENAPOLE[1] - 0.18];
-      const lowZoom    = 8.8;
-      const lowPitch   = 44;
-      const lowBearing = 12;
-
-      // আস্তে আস্তে ওপরে উঠে আসার ফাইনাল লক্ষ্য
-      const topCenter  = [BENAPOLE[0] + 0.08, BENAPOLE[1] + 0.02];
-      const topZoom    = 10.6;
-      const topPitch   = 0;
-      const topBearing = 0;
+      const routeStartBearing = -20;
+      const routeEndBearing   = 0;
+      const isoTargetBearing  = 95;
 
       let lastShownKm = 0;
       let showedTotal = false;
+      let videoStarted = false;
+      let videoStopped = false;
 
       function frame(now) {
         const elapsed = now - startTime;
 
-        // ধাপ ১: গোপালগঞ্জ থেকে বেনাপোল পর্যন্ত (প্রতি কি.মি. স্লাইডিং লেখা)
         if (elapsed <= ROUTE_DURATION_MS) {
-          // লিনিয়ার স্পিড রাখলে প্রতি কিলোমিটার সমান তালে স্লাইড করে
           const p = elapsed / ROUTE_DURATION_MS;
           const distKm = totalKm * p;
           const { point, heading } = sampleRouteAtDistance(routeMetrics, distKm);
@@ -435,8 +551,8 @@
 
           const e = easeInOutCubic(p);
           const curZoom = lerp(routeStartZoom, routeEndZoom, e);
-          const curPitch = lerp(routeStartPitch, routeEndPitch, e) + Math.sin(p * Math.PI) * 5;
-          const curBearing = lerp(routeStartBearing, routeEndBearing, e) + Math.sin(p * Math.PI) * 8;
+          const curPitch = lerp(routeStartPitch, routeEndPitch, e);
+          const curBearing = lerp(routeStartBearing, routeEndBearing, e);
 
           arrowObj.iconEl.style.transform = `rotate(${heading - curBearing}deg)`;
 
@@ -457,7 +573,6 @@
           return;
         }
 
-        // বেনাপোলে পৌঁছানোর সাথে সাথে মোট দূরত্ব ও ব্যাজ দেখানো
         if (!showedTotal) {
           showedTotal = true;
           showKmToast(`মোট ${toBanglaDigits(Math.round(totalKm))} কিলোমিটার`);
@@ -465,24 +580,22 @@
         }
 
         arrowObj.marker.setLngLat(BENAPOLE);
+        const isoElapsed = elapsed - ROUTE_DURATION_MS;
 
-        const afterArrival = elapsed - ROUTE_DURATION_MS;
-
-        // ধাপ ২: বেনাপোলে আসার পর জুম আউট হয়ে নিচে নামবে
-        if (afterArrival <= ZOOM_OUT_DOWN_MS) {
-          const p = afterArrival / ZOOM_OUT_DOWN_MS;
+        if (isoElapsed <= ISO_DURATION_MS) {
+          const p = isoElapsed / ISO_DURATION_MS;
           const e = easeInOutCubic(p);
 
-          const curBearing = lerp(routeEndBearing, lowBearing, e);
+          const curZoom = lerp(routeEndZoom, isoEndZoom, e);
+          const curPitch = lerp(routeEndPitch, isoTargetPitch, e);
+          const curBearing = lerp(routeEndBearing, isoTargetBearing, e);
+
           arrowObj.iconEl.style.transform = `rotate(${270 - curBearing}deg)`;
 
           map.jumpTo({
-            center: [
-              lerp(BENAPOLE[0], lowCenter[0], e),
-              lerp(BENAPOLE[1], lowCenter[1], e)
-            ],
-            zoom: lerp(routeEndZoom, lowZoom, e),
-            pitch: lerp(routeEndPitch, lowPitch, e),
+            center: BENAPOLE,
+            zoom: curZoom,
+            pitch: curPitch,
             bearing: curBearing
           });
 
@@ -490,25 +603,24 @@
           return;
         }
 
-        // ধাপ ৩: নিচ থেকে আস্তে আস্তে ওপরে উঠে এসে সোজা ফ্রেমে সেট হবে
-        const riseElapsed = afterArrival - ZOOM_OUT_DOWN_MS;
-        const p = Math.min(1, riseElapsed / RISE_UP_MS);
-        const e = easeInOutCubic(p);
+        if (!videoStarted) {
+          videoStarted = true;
+          kmToastEl.classList.remove('show');
+          badgeEl.classList.remove('show');
+          videoStage.classList.add('active');
+          introVideo.currentTime = 0;
+          introVideo.play().catch((err) => {
+            console.warn('video01.mp4 autoplay blocked or file missing:', err);
+          });
+        }
 
-        const curBearing = lerp(lowBearing, topBearing, e);
-        arrowObj.iconEl.style.transform = `rotate(${270 - curBearing}deg)`;
+        const videoElapsed = isoElapsed - ISO_DURATION_MS;
+        if (videoElapsed >= VIDEO_DURATION_MS && !videoStopped) {
+          videoStopped = true;
+          introVideo.pause();
+        }
 
-        map.jumpTo({
-          center: [
-            lerp(lowCenter[0], topCenter[0], e),
-            lerp(lowCenter[1], topCenter[1], e)
-          ],
-          zoom: lerp(lowZoom, topZoom, e),
-          pitch: lerp(lowPitch, topPitch, e),
-          bearing: curBearing
-        });
-
-        if (p < 1) {
+        if (!videoStopped) {
           requestAnimationFrame(frame);
         }
       }
