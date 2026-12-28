@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Yellow Lines, Bongaon Sweep & Grid Intro Loop</title>
+  <title>videoanimation3 - Benapole Vid1 -> Bongaon Sweep -> Vid2 -> Map</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -158,7 +158,7 @@
       background: transparent;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
       font-family: 'Oswald', 'Mina', sans-serif;
     }
 
@@ -171,7 +171,7 @@
       position: absolute;
       inset: 0;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
     .ref1-layer.show {
       opacity: 1;
@@ -246,7 +246,7 @@
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
     .ref2-layer.show {
       opacity: 1;
@@ -517,16 +517,18 @@
     const lerp = (a, b, t) => a + (b - a) * t;
 
     function startSequence(gopalganjMarker, benapoleObj) {
-      const T_GOPALGANJ_END    = 3000;  // 0.0 – 3.0s
-      const T_ZOOM_BENA_END    = 6000;  // 3.0 – 6.0s
-      const T_BENAPOLE_END     = 9000;  // 6.0 – 9.0s
-      const T_SWEEP_BONGAON_END= 12000; // 9.0 – 12.0s (হলুদ লাইন সুইপ + অ্যারো হাঁটা)
-      const T_BONGAON_LBL_END  = 15000; // 12.0 – 15.0s (বনগাঁ লেবেল)
-      const T_GRID_INTRO_END   = 16100; // 15.0 – 16.1s (STILLNESS / HORIZON)
-      const T_VID1_END         = 23100; // 16.1 – 23.1s (lama03.mp4: 7s)
-      const T_VID1_RESET_END   = 23550; // 23.1 – 23.55s (0 পজিশন)
-      const T_VID2_END         = 33550; // 23.55 – 33.55s (video01.mp4: 10s)
-      const T_GRID_OUTRO_END   = 34550; // 33.55 – 34.55s (আবার STILLNESS / HORIZON: 1s)
+      // টাইমিং (মিলিসেকেন্ডে)
+      const T_GOPALGANJ_END      = 3000;  // 0.0 – 3.0s
+      const T_ZOOM_BENA_END      = 6000;  // 3.0 – 6.0s
+      const T_BENAPOLE_END       = 9000;  // 6.0 – 9.0s
+      const T_BENA_INTRO_END     = 10000; // 9.0 – 10.0s (1s: STILLNESS / HORIZON)
+      const T_VID1_END           = 17000; // 10.0 – 17.0s (7s: lama03.mp4)
+      const T_BENA_OUTRO_END     = 18000; // 17.0 – 18.0s (1s: STILLNESS / HORIZON ফিরে আসা)
+      const T_SWEEP_BONGAON_END  = 21000; // 18.0 – 21.0s (3s: বনগাঁয় হলুদ লাইন সুইপ + অ্যারো হাঁটা)
+      const T_BONGAON_LBL_END    = 24000; // 21.0 – 24.0s (3s: বনগাঁ লেবেল)
+      const T_BONGAON_INTRO_END  = 25000; // 24.0 – 25.0s (1s: বনগাঁয় STILLNESS / HORIZON)
+      const T_VID2_END           = 35000; // 25.0 – 35.0s (10s: ইন্ট্রো/গ্রিডসহ video01.mp4)
+      const T_BONGAON_OUTRO_END  = 36000; // 35.0 – 36.0s (1s: আবার STILLNESS / HORIZON)
 
       const gridStage = document.getElementById('gridStage');
       const ref1Layer = document.getElementById('ref1Layer');
@@ -540,12 +542,14 @@
 
       let shownGopalganj = false;
       let shownBenapole = false;
-      let shownBongaonLabel = false;
-      let enteredGridIntro = false;
+      let enteredBenaIntro = false;
       let playedFirstVideo = false;
-      let resetAfterFirst = false;
+      let enteredBenaOutro = false;
+      let startedSweep = false;
+      let shownBongaonLabel = false;
+      let enteredBongaonIntro = false;
       let playedSecondVideo = false;
-      let enteredGridOutro = false;
+      let enteredBongaonOutro = false;
       let startedFinalMap = false;
 
       let isPaused = false;
@@ -575,8 +579,18 @@
         }
       });
 
-      function playInGrid(src) {
-        ref1Layer.classList.remove('show');
+      function showIntroGrid() {
+        videoShouldPlay = false;
+        ref2VideoBox.classList.remove('burst');
+        slotVideo.pause();
+        ref2Layer.classList.remove('show');
+        gridStage.classList.add('active');
+        ref1Layer.classList.add('show');
+      }
+
+      function playVideoWithIntroGrid(src) {
+        gridStage.classList.add('active');
+        ref1Layer.classList.add('show'); // ইন্ট্রো/গ্রিড লেয়ারসহ ভিডিও
         ref2Layer.classList.add('show');
         ref2VideoBox.classList.remove('burst');
         slotVideo.pause();
@@ -588,12 +602,6 @@
         if (!isPaused) {
           slotVideo.play().catch(() => {});
         }
-      }
-
-      function resetVideoBoxToZero() {
-        videoShouldPlay = false;
-        ref2VideoBox.classList.remove('burst');
-        slotVideo.pause();
       }
 
       function frame(now) {
@@ -646,14 +654,41 @@
           });
         }
 
-        // 9.0 – 12.0s: বেনাপোল -> বনগাঁ হলুদ চিকন লাইন সুইপ + অ্যারো হাঁটা
+        // 9.0 – 10.0s: বেনাপোলে রেফারেন্স গ্রিড/ক্রসহেয়ার ইন্ট্রো (1s)
+        else if (elapsed <= T_BENA_INTRO_END) {
+          if (!enteredBenaIntro) {
+            enteredBenaIntro = true;
+            hideIsoLabel();
+            showIntroGrid();
+          }
+        }
+
+        // 10.0 – 17.0s: প্রথম ভিডিও (lama03.mp4: 7s)
+        else if (elapsed <= T_VID1_END) {
+          if (!playedFirstVideo) {
+            playedFirstVideo = true;
+            playVideoWithIntroGrid('lama03.mp4');
+          }
+        }
+
+        // 17.0 – 18.0s: রেফারেন্স গ্রিড/ক্রসহেয়ার ইন্ট্রো ফিরে আসবে (1s)
+        else if (elapsed <= T_BENA_OUTRO_END) {
+          if (!enteredBenaOutro) {
+            enteredBenaOutro = true;
+            showIntroGrid();
+          }
+        }
+
+        // 18.0 – 21.0s: বনগাঁয় হলুদ লাইন সুইপ + অ্যারো হাঁটা (3s)
         else if (elapsed <= T_SWEEP_BONGAON_END) {
-          hideIsoLabel();
-          const p = (elapsed - T_BENAPOLE_END) / (T_SWEEP_BONGAON_END - T_BENAPOLE_END);
+          if (!startedSweep) {
+            startedSweep = true;
+            ref1Layer.classList.remove('show');
+            gridStage.classList.remove('active');
+          }
+          const p = (elapsed - T_BENA_OUTRO_END) / (T_SWEEP_BONGAON_END - T_BENA_OUTRO_END);
           const e = easeInOutCubic(p);
-          const curLng = lerp(BENAPOLE[0], BONGAON[0], e);
-          const curLat = lerp(BENAPOLE[1], BONGAON[1], e);
-          const curPt = [curLng, curLat];
+          const curPt = [lerp(BENAPOLE[0], BONGAON[0], e), lerp(BENAPOLE[1], BONGAON[1], e)];
 
           if (sweepSource) {
             sweepSource.setData({
@@ -676,7 +711,7 @@
           });
         }
 
-        // 12.0 – 15.0s: বনগাঁয় ৩ সেকেন্ড লেবেল অ্যানিমেশন
+        // 21.0 – 24.0s: বনগাঁয় লেবেল অ্যানিমেশন (3s)
         else if (elapsed <= T_BONGAON_LBL_END) {
           benapoleObj.marker.setLngLat(BONGAON);
           if (!shownBongaonLabel) {
@@ -692,58 +727,39 @@
           });
         }
 
-        // 15.0 – 16.1s: রেফারেন্স গ্রিড/ক্রসহেয়ার ইন্ট্রো (STILLNESS / HORIZON)
-        else if (elapsed <= T_GRID_INTRO_END) {
-          if (!enteredGridIntro) {
-            enteredGridIntro = true;
+        // 24.0 – 25.0s: বনগাঁয় রেফারেন্স গ্রিড/ক্রসহেয়ার ইন্ট্রো (1s)
+        else if (elapsed <= T_BONGAON_INTRO_END) {
+          if (!enteredBongaonIntro) {
+            enteredBongaonIntro = true;
             hideIsoLabel();
-            gridStage.classList.add('active');
-            ref1Layer.classList.add('show');
+            showIntroGrid();
           }
         }
 
-        // 16.1 – 23.1s: প্রথম ভিডিও (lama03.mp4) ৭ সেকেন্ড
-        else if (elapsed <= T_VID1_END) {
-          if (!playedFirstVideo) {
-            playedFirstVideo = true;
-            playInGrid('lama03.mp4');
-          }
-        }
-
-        // 23.1 – 23.55s: 0 পজিশন
-        else if (elapsed <= T_VID1_RESET_END) {
-          if (!resetAfterFirst) {
-            resetAfterFirst = true;
-            resetVideoBoxToZero();
-          }
-        }
-
-        // 23.55 – 33.55s: দ্বিতীয় ভিডিও (video01.mp4) ১০ সেকেন্ড
+        // 25.0 – 35.0s: ইন্ট্রো/গ্রিডসহ দ্বিতীয় ভিডিও (video01.mp4: 10s)
         else if (elapsed <= T_VID2_END) {
           if (!playedSecondVideo) {
             playedSecondVideo = true;
-            playInGrid('video01.mp4');
+            playVideoWithIntroGrid('video01.mp4');
           }
         }
 
-        // 33.55 – 34.55s: আবার রেফারেন্স গ্রিড/ক্রসহেয়ার ইন্ট্রো (STILLNESS / HORIZON) ১ সেকেন্ড
-        else if (elapsed <= T_GRID_OUTRO_END) {
-          if (!enteredGridOutro) {
-            enteredGridOutro = true;
-            resetVideoBoxToZero();
-            ref2Layer.classList.remove('show');
-            ref1Layer.classList.add('show');
+        // 35.0 – 36.0s: আবার রেফারেন্স গ্রিড/ক্রসহেয়ার ইন্ট্রো (1s)
+        else if (elapsed <= T_BONGAON_OUTRO_END) {
+          if (!enteredBongaonOutro) {
+            enteredBongaonOutro = true;
+            showIntroGrid();
           }
         }
 
-        // 34.55s+: ১ সেকেন্ড পর ম্যাপে চলে যাবে
+        // 36.0s+: ১ সেকেন্ড পর ম্যাপে চলে যাবে
         else {
           if (!startedFinalMap) {
             startedFinalMap = true;
             ref1Layer.classList.remove('show');
             gridStage.classList.remove('active');
           }
-          const postSec = (elapsed - T_GRID_OUTRO_END) / 1000;
+          const postSec = (elapsed - T_BONGAON_OUTRO_END) / 1000;
           const zoomOut = Math.max(9.6, 13.0 - postSec * 0.45);
           const orbitBearing = -4 + Math.sin(postSec * 0.45) * 18;
           map.jumpTo({
@@ -776,7 +792,6 @@
         });
       }
 
-      // গোপালগঞ্জ -> বেনাপোল হলুদ চিকন লাইন
       map.addSource('gopalganj-benapole-road', { type: 'geojson', data: roadFeature });
       map.addLayer({
         id: 'road-soft-glow',
@@ -791,7 +806,6 @@
         paint: { 'line-color': '#fef08a', 'line-width': 1.8, 'line-opacity': 0.95 }
       });
 
-      // বেনাপোল -> বনগাঁ সুইপ হওয়া হলুদ চিকন লাইন
       map.addSource('bena-bongaon-sweep', {
         type: 'geojson',
         data: {
