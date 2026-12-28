@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Gopalganj to Benapole + Smart Stack 4 Cards</title>
+  <title>videoanimation3 - Clear Map, Isometric Labels & Fast Smooth Cards</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -42,50 +42,6 @@
       width: 100%;
       height: 100%;
       background-color: #1b222c;
-    }
-
-    /* Fast Box Blur Overlay (কার্ড প্রবেশের পর ম্যাপ ব্লার করবে) */
-    #mapBlurOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      pointer-events: none;
-      opacity: 0;
-      background: rgba(15, 23, 42, 0.38);
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
-      transition: opacity 0.25s ease-out, backdrop-filter 0.25s ease-out, -webkit-backdrop-filter 0.25s ease-out;
-    }
-
-    #mapBlurOverlay.active {
-      opacity: 1;
-      backdrop-filter: blur(18px) saturate(1.1);
-      -webkit-backdrop-filter: blur(18px) saturate(1.1);
-    }
-
-    /* লোকেশন মার্কার লেবেল */
-    .place-label {
-      color: #fef08a;
-      font-family: 'Mina', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 8px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(253, 224, 71, 0.55);
-      border-radius: 6px;
-      white-space: nowrap;
-      pointer-events: none;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-    }
-
-    .place-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #fde047;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
-      margin: 3px auto 0;
     }
 
     /* কাস্টম রেফারেন্স অ্যারো মার্কার */
@@ -136,22 +92,54 @@
       will-change: transform;
     }
 
-    /* বাম থেকে ডানে স্লাইডিং কিলোমিটার টোস্ট */
+    /* ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক লেখা (বাম থেকে ডানে স্লাইড হয়ে বের হবে) */
+    .iso-label-mask {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 30;
+      pointer-events: none;
+      overflow: hidden;
+      transform: translate(18px, -38px) perspective(600px) rotateX(22deg) skewX(-12deg);
+    }
+
+    .iso-label-text {
+      display: inline-block;
+      color: #fef08a;
+      font-family: 'Mina', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      background: none;
+      border: none;
+      padding: 0;
+      white-space: nowrap;
+      text-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.92),
+        0 1px 2px rgba(0, 0, 0, 0.95);
+      transform: translateX(-115%);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .iso-label-text.show {
+      transform: translateX(0%);
+      opacity: 1;
+    }
+
+    /* বাম থেকে ডানে স্লাইডিং কিলোমিটার টোস্ট (কোনো ব্লার ছাড়া) */
     .km-toast {
       position: absolute;
       left: 18px;
       top: 24px;
       z-index: 30;
-      padding: 9px 16px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(253, 224, 71, 0.6);
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.78);
       border-left: 4px solid #facc15;
       color: #fef08a;
       font-size: 16px;
       font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
       pointer-events: none;
       opacity: 0;
       transform: translateX(-140%);
@@ -163,30 +151,7 @@
       transform: translateX(0);
     }
 
-    .city-badge {
-      position: absolute;
-      left: 18px;
-      bottom: 20px;
-      z-index: 20;
-      padding: 7px 13px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(253, 224, 71, 0.5);
-      color: #fef08a;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.4s ease, transform 0.4s ease;
-      pointer-events: none;
-    }
-
-    .city-badge.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Smart Stack Side 4 Card Overlay (index (6).html থেকে নেওয়া) */
+    /* Smart Stack Side 4 Card Overlay (ম্যাপের ওপর কোনো ব্লার নেই) */
     #cardOverlay {
       position: absolute;
       inset: 0;
@@ -212,20 +177,15 @@
 
     .stack-card {
       position: absolute;
-      width: 68%;
+      width: 66%;
       aspect-ratio: 3 / 4;
       border-radius: 22px;
-      background: #161b26;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      box-shadow: -18px 22px 45px rgba(0, 0, 0, 0.78);
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      /* কার্ডের নিচের শ্যাডো */
+      box-shadow: 0 28px 55px rgba(0, 0, 0, 0.72), 0 10px 24px rgba(0, 0, 0, 0.55);
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
       opacity: 0;
-      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.75s ease,
-                  filter 0.85s ease;
       will-change: transform, opacity;
     }
 
@@ -235,34 +195,13 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      z-index: 1;
+      display: block;
       background: #090d14;
-    }
-
-    .card-info {
-      position: relative;
-      z-index: 2;
-      padding: 18px 20px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 18%, transparent 100%);
-      color: #fff;
-    }
-
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    .card-sub {
-      font-size: 0.8rem;
-      color: #ffd24c;
-      margin-top: 4px;
-      font-weight: 500;
     }
 
     /* ডায়াগোনাল মোশন ব্লার (শেক ছাড়া) */
     .fx-diag-blur {
-      animation: diagMotionBlur 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: diagMotionBlur 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     @keyframes diagMotionBlur {
@@ -275,7 +214,7 @@
     #colorFlash {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.48), rgba(59, 130, 246, 0.32));
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.42), rgba(59, 130, 246, 0.28));
       mix-blend-mode: screen;
       opacity: 0;
       pointer-events: none;
@@ -283,12 +222,12 @@
     }
 
     #colorFlash.active {
-      animation: colorFlashAnim 0.48s ease-out;
+      animation: colorFlashAnim 0.45s ease-out;
     }
 
     @keyframes colorFlashAnim {
       0% { opacity: 0; }
-      35% { opacity: 0.9; }
+      35% { opacity: 0.85; }
       100% { opacity: 0; }
     }
   </style>
@@ -296,10 +235,13 @@
 <body>
   <div id="workArea">
     <div id="map"></div>
-    <div id="mapBlurOverlay"></div>
+
+    <!-- ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক লেখা (অ্যারোর পাশ থেকে বাম -> ডান) -->
+    <div class="iso-label-mask">
+      <span id="isoLabelText" class="iso-label-text">গোপালগঞ্জ</span>
+    </div>
 
     <div id="kmToast" class="km-toast">১ কিলোমিটার</div>
-    <div id="cityBadge" class="city-badge">বেনাপোল শহর</div>
 
     <!-- Smart Stack 4 Video Cards Overlay -->
     <div id="cardOverlay">
@@ -317,12 +259,12 @@
     const GEOBOUNDARIES_BGD_API = 'https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM0/';
     const OSRM_ROUTE_API = `https://router.project-osrm.org/route/v1/driving/${GOPALGANJ[0]},${GOPALGANJ[1]};${BENAPOLE[0]},${BENAPOLE[1]}?overview=full&geometries=geojson`;
 
-    // ৪টি কার্ডে আপনার ভিডিও (video01.mp4) বসানো হয়েছে
+    // ৪টি কার্ডে কোনো লেখা নেই, শুধু ভিডিও
     const cardsData = [
-      { title: "Clip 01", sub: "বেনাপোল • Featured", video: "video01.mp4" },
-      { title: "Clip 02", sub: "বেনাপোল • Highlight", video: "video01.mp4" },
-      { title: "Clip 03", sub: "বেনাপোল • Detailed", video: "video01.mp4" },
-      { title: "Clip 04", sub: "বেনাপোল • Showcase", video: "video01.mp4" }
+      { video: "video01.mp4" },
+      { video: "video01.mp4" },
+      { video: "video01.mp4" },
+      { video: "video01.mp4" }
     ];
 
     const map = new maplibregl.Map({
@@ -351,9 +293,9 @@
         ]
       },
       center: GOPALGANJ,
-      zoom: 7.4,
-      pitch: 28,
-      bearing: -20,
+      zoom: 9.2,
+      pitch: 32,
+      bearing: -16,
       interactive: false,
       fadeDuration: 0,
       crossSourceCollisions: false,
@@ -364,19 +306,6 @@
     function toBanglaDigits(num) {
       const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
       return String(num).replace(/\d/g, (d) => bn[d]);
-    }
-
-    function addPlaceMarker(coords, labelText) {
-      const wrapper = document.createElement('div');
-      wrapper.style.textAlign = 'center';
-      const label = document.createElement('div');
-      label.className = 'place-label';
-      label.textContent = labelText;
-      const dot = document.createElement('div');
-      dot.className = 'place-dot';
-      wrapper.appendChild(label);
-      wrapper.appendChild(dot);
-      new maplibregl.Marker({ element: wrapper, anchor: 'bottom' }).setLngLat(coords).addTo(map);
     }
 
     function createArrowMarker(startCoords) {
@@ -443,6 +372,18 @@
       el.classList.add('show');
     }
 
+    function showIsoLabel(text) {
+      const el = document.getElementById('isoLabelText');
+      el.classList.remove('show');
+      el.textContent = text;
+      void el.offsetWidth;
+      el.classList.add('show');
+    }
+
+    function hideIsoLabel() {
+      document.getElementById('isoLabelText').classList.remove('show');
+    }
+
     async function fetchGeoBoundariesBgd() {
       const metaRes = await fetch(GEOBOUNDARIES_BGD_API, { cache: 'no-store' });
       if (!metaRes.ok) throw new Error('geoBoundaries API error');
@@ -472,16 +413,15 @@
     const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
     const lerp = (a, b, t) => a + (b - a) * t;
 
-    function triggerClassOnce(el, className, duration = 550) {
+    function triggerClassOnce(el, className, duration = 500) {
       el.classList.remove(className);
       void el.offsetWidth;
       el.classList.add(className);
       setTimeout(() => el.classList.remove(className), duration);
     }
 
-    // Smart Stack Side কার্ড লজিক (index (6).html থেকে নেওয়া)
+    // Smart Stack Side কার্ড লজিক (১ সেকেন্ডের ভেতর ৪টি কার্ড স্মুথলি প্রবেশ করবে)
     const cardGroup = document.getElementById('cardGroup');
-    const mapBlurOverlay = document.getElementById('mapBlurOverlay');
     const colorFlash = document.getElementById('colorFlash');
     let activeVideos = [];
     let cardTimeouts = [];
@@ -494,35 +434,18 @@
       activeVideos = [];
     }
 
-    function playSwoosh(freq = 260) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.35);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch (_) {}
-    }
-
     function getInitialTransform(fromSide) {
       if (fromSide === 'left') {
-        return 'translate3d(-140%, 30px, 120px) rotateY(20deg) rotateZ(-7deg) scale(1.08)';
+        return 'translate3d(-140%, 24px, 120px) rotateY(18deg) rotateZ(-6deg) scale(1.06)';
       }
-      return 'translate3d(140%, 30px, 120px) rotateY(-20deg) rotateZ(7deg) scale(1.08)';
+      return 'translate3d(140%, 24px, 120px) rotateY(-18deg) rotateZ(6deg) scale(1.06)';
     }
 
     function getExitTransform(toSide) {
       if (toSide === 'right') {
-        return 'translate3d(145%, 20px, 100px) rotateY(18deg) rotateZ(6deg) scale(0.95)';
+        return 'translate3d(145%, 18px, 100px) rotateY(16deg) rotateZ(5deg) scale(0.96)';
       }
-      return 'translate3d(-145%, 20px, 100px) rotateY(-18deg) rotateZ(-6deg) scale(0.95)';
+      return 'translate3d(-145%, 18px, 100px) rotateY(-16deg) rotateZ(-5deg) scale(0.96)';
     }
 
     function createCards(fromSide) {
@@ -538,13 +461,8 @@
         card.style.zIndex = index + 1;
         card.style.opacity = '0';
         card.style.transform = getInitialTransform(fromSide);
-        card.innerHTML = `
-          <video src="${data.video}" muted loop playsinline preload="auto"></video>
-          <div class="card-info">
-            <div class="card-title">${data.title}</div>
-            <div class="card-sub">${data.sub}</div>
-          </div>
-        `;
+        // কোনো লেখা নেই, শুধু ভিডিও
+        card.innerHTML = `<video src="${data.video}" muted loop playsinline preload="auto"></video>`;
         const video = card.querySelector('video');
         activeVideos.push(video);
         cardGroup.appendChild(card);
@@ -556,12 +474,13 @@
       const cardElements = createCards(fromSide);
       void cardGroup.offsetWidth;
 
-      const inInterval = 900;
-      const enterDuration = 1250;
-      const zoomDelay = 900;
-      const zoomDuration = 1900;
-      const exitDuration = 1050;
-      const activeX = fromSide === 'left' ? -22 : 22;
+      // ৪টি কার্ড ১ সেকেন্ডের ভেতর স্মুথলি প্রবেশ করবে (০, ২৫০, ৫০০, ৭৫০ms)
+      const inInterval = 250;
+      const enterDuration = 650;
+      const zoomDelay = 600;
+      const zoomDuration = 1600;
+      const exitDuration = 850;
+      const activeX = fromSide === 'left' ? -18 : 18;
 
       cardElements.forEach((card, i) => {
         const t = setTimeout(() => {
@@ -571,46 +490,41 @@
             vid.play().catch(() => {});
           }
 
-          card.style.transition = `transform ${enterDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease, filter 0.85s ease`;
+          card.style.transition = `transform ${enterDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease`;
           card.style.opacity = '1';
-          card.style.filter = 'brightness(1)';
           card.style.transform = `translate3d(${activeX}px, 0px, 0px) rotateY(0deg) rotateZ(0deg) scale(1)`;
-          playSwoosh(240 + i * 22);
 
           for (let j = 0; j < i; j++) {
             const depth = i - j;
             const dirSign = fromSide === 'left' ? 1 : -1;
-            const offsetX = activeX + dirSign * depth * 22;
-            const offsetY = -depth * 14;
-            const scale = Math.max(0.72, 1 - depth * 0.055);
-            const brightness = Math.max(0.35, 1 - depth * 0.16);
-            const rotateZ = -dirSign * depth * 2.4;
-            const rotateY = -dirSign * depth * 3.5;
+            const offsetX = activeX + dirSign * depth * 20;
+            const offsetY = -depth * 12;
+            const scale = Math.max(0.76, 1 - depth * 0.055);
+            const rotateZ = -dirSign * depth * 2.2;
+            const rotateY = -dirSign * depth * 3.0;
 
             cardElements[j].style.transform =
-              `translate3d(${offsetX}px, ${offsetY}px, ${-depth * 40}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
-            cardElements[j].style.filter = `brightness(${brightness})`;
+              `translate3d(${offsetX}px, ${offsetY}px, ${-depth * 36}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
           }
 
           if (i === cardElements.length - 1) {
             const zoomTimer = setTimeout(() => {
-              card.style.transition = `transform ${zoomDuration}ms cubic-bezier(0.25, 1, 0.5, 1), opacity 0.75s ease, filter 0.85s ease`;
-              card.style.transform = 'translate3d(0px, 0px, 50px) scale(1.12)';
+              card.style.transition = `transform ${zoomDuration}ms cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s ease`;
+              card.style.transform = 'translate3d(0px, 0px, 45px) scale(1.1)';
             }, zoomDelay);
             cardTimeouts.push(zoomTimer);
           }
-        }, i * inInterval + 150);
+        }, i * inInterval);
 
         cardTimeouts.push(t);
       });
 
-      const exitStartTime = (cardElements.length - 1) * inInterval + 150 + zoomDelay + zoomDuration;
+      const exitStartTime = (cardElements.length - 1) * inInterval + enterDuration + zoomDelay + zoomDuration;
       const exitTimer = setTimeout(() => {
-        triggerClassOnce(cardGroup, 'fx-diag-blur', 540);
-        cardGroup.style.transition = `transform ${exitDuration}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 0.9s ease`;
+        triggerClassOnce(cardGroup, 'fx-diag-blur', 480);
+        cardGroup.style.transition = `transform ${exitDuration}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 0.7s ease`;
         cardGroup.style.transform = getExitTransform(toSide);
         cardGroup.style.opacity = '0';
-        playSwoosh(175);
       }, exitStartTime);
 
       const finishTimer = setTimeout(() => {
@@ -622,29 +536,62 @@
 
     function startCameraSequence(routeMetrics, arrowObj) {
       const totalKm = routeMetrics.totalKm;
-      const ROUTE_DURATION_MS = 7000; // গোপালগঞ্জ -> বেনাপোল ৭ সেকেন্ড
-      const ISO_DURATION_MS = 5000;   // বেনাপোল আইসোমেট্রিক ভিউ ৫ সেকেন্ড
+
+      // ১. প্রথমে ৩ সেকেন্ড গোপালগঞ্জে আইসোমেট্রিক লেখা “গোপালগঞ্জ” দেখাবে
+      const INTRO_GOPALGANJ_MS = 3000;
+      // ২. তারপর ৫ সেকেন্ডে স্মুথলি গোপালগঞ্জ -> বেনাপোল
+      const ROUTE_DURATION_MS = 5000;
+      // ৩. বেনাপোলে পৌঁছে “বেনাপোল” লেখা দেখানোর পর ৪টি কার্ড প্রবেশ করবে
+      const BENAPOLE_HOLD_MS = 1800;
 
       const startTime = performance.now();
-      const badgeEl = document.getElementById('cityBadge');
       const kmToastEl = document.getElementById('kmToast');
 
+      let showedGopalganj = false;
+      let showedBenapole = false;
       let lastShownKm = 0;
-      let showedTotal = false;
       let cardsStarted = false;
       let lastHeading = 0;
 
       function frame(now) {
         const elapsed = now - startTime;
 
-        // ১. ০–৭ সেকেন্ড: গোপালগঞ্জ -> বেনাপোল (ঝাঁকুনি ছাড়া স্মুথ রান)
-        if (elapsed <= ROUTE_DURATION_MS) {
-          const p = elapsed / ROUTE_DURATION_MS;
+        // ধাপ ১: ০–৩ সেকেন্ড (গোপালগঞ্জ ইন্ট্রো + বাম থেকে ডানে “গোপালগঞ্জ”)
+        if (elapsed <= INTRO_GOPALGANJ_MS) {
+          if (!showedGopalganj) {
+            showedGopalganj = true;
+            showIsoLabel('গোপালগঞ্জ');
+          }
+          const p = elapsed / INTRO_GOPALGANJ_MS;
+          const e = easeInOutSine(p);
+          const initHeading = computeBearingDeg(routeMetrics.coords[0], routeMetrics.coords[1] || routeMetrics.coords[0]);
+          const curBearing = lerp(-16, -6, e);
+
+          arrowObj.marker.setLngLat(GOPALGANJ);
+          arrowObj.iconEl.style.transform = `rotate(${initHeading - curBearing}deg)`;
+
+          map.jumpTo({
+            center: GOPALGANJ,
+            zoom: lerp(9.2, 10.6, e),
+            pitch: lerp(32, 26, e),
+            bearing: curBearing
+          });
+
+          requestAnimationFrame(frame);
+          return;
+        }
+
+        // ধাপ ২: ৩–৮ সেকেন্ড (৫ সেকেন্ডে স্মুথলি গোপালগঞ্জ -> বেনাপোল)
+        const routeElapsed = elapsed - INTRO_GOPALGANJ_MS;
+        if (routeElapsed <= ROUTE_DURATION_MS) {
+          if (routeElapsed < 400) hideIsoLabel();
+
+          const p = routeElapsed / ROUTE_DURATION_MS;
           const e = easeInOutSine(p);
           const distKm = totalKm * e;
           const { point, heading } = sampleRouteAtDistance(routeMetrics, distKm);
 
-          const curBearing = lerp(-20, 0, e);
+          const curBearing = lerp(-6, 0, e);
           const smoothHeading = Number.isFinite(heading) ? heading : lastHeading;
           lastHeading = smoothHeading;
 
@@ -659,8 +606,8 @@
 
           map.jumpTo({
             center: point,
-            zoom: lerp(7.4, 12.2, e),
-            pitch: lerp(28, 22, e),
+            zoom: lerp(10.6, 12.6, e),
+            pitch: lerp(26, 22, e),
             bearing: curBearing
           });
 
@@ -668,26 +615,26 @@
           return;
         }
 
-        if (!showedTotal) {
-          showedTotal = true;
-          showKmToast(`মোট ${toBanglaDigits(Math.round(totalKm))} কিলোমিটার`);
-          badgeEl.classList.add('show');
+        // ধাপ ৩: বেনাপোলে পৌঁছে আইসোমেট্রিক “বেনাপোল” লেখা
+        if (!showedBenapole) {
+          showedBenapole = true;
+          kmToastEl.classList.remove('show');
+          showIsoLabel('বেনাপোল');
         }
 
         arrowObj.marker.setLngLat(BENAPOLE);
-        const isoElapsed = elapsed - ROUTE_DURATION_MS;
+        const holdElapsed = routeElapsed - ROUTE_DURATION_MS;
 
-        // ২. ৭–১২ সেকেন্ড (৫ সেকেন্ড): বেনাপোল জুম ইন + ৫০% টিল্ট + ৯৫° রোটেশন
-        if (isoElapsed <= ISO_DURATION_MS) {
-          const p = isoElapsed / ISO_DURATION_MS;
+        if (holdElapsed <= BENAPOLE_HOLD_MS) {
+          const p = holdElapsed / BENAPOLE_HOLD_MS;
           const e = easeInOutSine(p);
-          const curBearing = lerp(0, 95, e);
+          const curBearing = lerp(0, 18, e);
           arrowObj.iconEl.style.transform = `rotate(${270 - curBearing}deg)`;
 
           map.jumpTo({
             center: BENAPOLE,
-            zoom: lerp(12.2, 15.2, e),
-            pitch: lerp(22, 45, e),
+            zoom: lerp(12.6, 14.2, e),
+            pitch: lerp(22, 34, e),
             bearing: curBearing
           });
 
@@ -695,32 +642,26 @@
           return;
         }
 
-        // ৩. ১২ সেকেন্ড থেকে: Smart Stack 4 Card Animation + Fast Box Blur
+        // ধাপ ৪: ম্যাপের ওপর কোনো ব্লার ছাড়াই ৪টি কার্ড ১ সেকেন্ডের ভেতর স্মুথলি প্রবেশ করবে
         if (!cardsStarted) {
           cardsStarted = true;
-          kmToastEl.classList.remove('show');
-          badgeEl.classList.remove('show');
-          mapBlurOverlay.classList.add('active');
-          triggerClassOnce(colorFlash, 'active', 480);
+          hideIsoLabel();
+          triggerClassOnce(colorFlash, 'active', 450);
 
-          // ফেজ ১: ডান -> বাম
           runCardPhase({
             fromSide: 'right',
             toSide: 'left',
             onComplete: () => {
               const pauseTimer = setTimeout(() => {
-                triggerClassOnce(colorFlash, 'active', 480);
-                // ফেজ ২: বাম -> ডান
+                triggerClassOnce(colorFlash, 'active', 450);
                 runCardPhase({
                   fromSide: 'left',
                   toSide: 'right',
                   onComplete: () => {
-                    mapBlurOverlay.classList.remove('active');
                     stopCardVideos();
-                    map.flyTo({ center: BENAPOLE, zoom: 11.4, pitch: 16, bearing: 0, duration: 2200 });
                   }
                 });
-              }, 700);
+              }, 600);
               cardTimeouts.push(pauseTimer);
             }
           });
@@ -759,9 +700,6 @@
         source: 'gopalganj-benapole-road',
         paint: { 'line-color': '#fef08a', 'line-width': 1.8, 'line-opacity': 0.95 }
       });
-
-      addPlaceMarker(GOPALGANJ, 'গোপালগঞ্জ');
-      addPlaceMarker(BENAPOLE, 'বেনাপোল');
 
       const routeMetrics = buildRouteMetrics(roadFeature.geometry.coordinates);
       const arrowObj = createArrowMarker(routeMetrics.coords[0]);
