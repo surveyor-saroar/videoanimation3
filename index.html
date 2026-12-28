@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Transparent Grey Grid & Morph Video Sequence</title>
+  <title>videoanimation3 - Box 01 -> Box 03 (2.5x2.5) -> Box 04</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -141,122 +141,261 @@
       opacity: 1;
     }
 
-    .grey-map-grid {
+    /* প্রথম রেফারেন্স (box 01.jpg): সেন্টার ক্রসহেয়ার + STILLNESS / HORIZON */
+    .ref1-layer {
       position: absolute;
       inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(203, 213, 225, 0.28) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(203, 213, 225, 0.24) 1px, transparent 1px);
-      background-size: 25% 20%;
-      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
     }
-
-    .grey-crosshair-v {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 1px;
-      background: rgba(148, 163, 184, 0.55);
+    .ref1-layer.show {
+      opacity: 1;
     }
-    .grey-crosshair-v.center-v { left: 50%; transform: translateX(-50%); }
-
-    .grey-crosshair-h {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: rgba(148, 163, 184, 0.55);
-    }
-    .grey-crosshair-h.center-h { top: 50%; transform: translateY(-50%); }
-
-    /* প্রথম ভিডিও বক্স: সেন্টার গ্রিড লাইনকে জিরো ধরে হঠাৎ 3/3 বক্স */
-    .box-one {
+    .ref1-v {
       position: absolute;
       left: 50%;
+      top: 10%;
+      bottom: 10%;
+      width: 1.5px;
+      background: rgba(148, 163, 184, 0.85);
+      transform: translateX(-50%);
+    }
+    .ref1-h {
+      position: absolute;
       top: 50%;
-      width: 66%;
-      aspect-ratio: 3 / 3;
-      border: 1.5px solid rgba(203, 213, 225, 0.85);
-      background: rgba(15, 23, 42, 0.25);
-      overflow: hidden;
-      transform: translate(-50%, -50%) scale(0);
+      left: 4%;
+      right: 4%;
+      height: 1.5px;
+      background: rgba(148, 163, 184, 0.85);
+      transform: translateY(-50%);
+    }
+    .ref1-stillness {
+      position: absolute;
+      right: calc(50% + 10px);
+      bottom: calc(50% + 6px);
+      color: #f8fafc;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -1px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+    }
+    .ref1-sub-top {
+      position: absolute;
+      left: calc(50% + 10px);
+      bottom: calc(50% + 8px);
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.15;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+    }
+    .ref1-horizon {
+      position: absolute;
+      left: calc(50% + 10px);
+      top: calc(50% + 6px);
+      color: #f8fafc;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -1px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+    }
+    .ref1-sub-bot {
+      position: absolute;
+      right: calc(50% + 10px);
+      top: calc(50% + 10px);
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.15;
+      text-align: right;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+    }
+
+    /* দ্বিতীয় রেফারেন্স (box03.jpg): হঠাৎ 2.5x2.5 বড় + ৪ কোণে ২x২ হলুদ পিক্সেল + গ্রিড ও ২ কোণে লেখা */
+    .ref2-layer {
+      position: absolute;
+      inset: 0;
       opacity: 0;
-      transition:
-        transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.2s ease,
-        filter 0.7s ease,
-        width 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-        left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-        top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform, left, top, width, filter, opacity;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .ref2-layer.show {
+      opacity: 1;
+    }
+
+    .ref2-grid-line-v1, .ref2-grid-line-v2 {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 1.5px;
+      background: rgba(148, 163, 184, 0.78);
+    }
+    .ref2-grid-line-v1 { left: 19%; }
+    .ref2-grid-line-v2 { right: 19%; }
+
+    .ref2-grid-line-h1, .ref2-grid-line-h2 {
+      position: absolute;
+      left: 0; right: 0;
+      height: 1.5px;
+      background: rgba(148, 163, 184, 0.78);
+    }
+    .ref2-grid-line-h1 { top: 26%; }
+    .ref2-grid-line-h2 { bottom: 26%; }
+
+    .ref2-video-box {
+      position: absolute;
+      left: 19%;
+      right: 19%;
+      top: 26%;
+      bottom: 26%;
+      border: 1.5px solid rgba(203, 213, 225, 0.9);
+      background: #0b1120;
+      overflow: visible;
+      transform: scale(0);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 6;
     }
-
-    .box-one.open-3x3 {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
+    .ref2-video-box.burst {
+      transform: scale(1);
     }
-
-    .box-one.dock-corner {
-      left: 5%;
-      top: 6%;
-      width: 28%;
-      aspect-ratio: 3 / 3;
-      transform: translate(0, 0) scale(1) skew(-6deg, 3deg);
-      filter: blur(2.2px) brightness(0.72);
-      border-color: rgba(148, 163, 184, 0.65);
-    }
-
-    .box-one video {
+    .ref2-video-box video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    /* দ্বিতীয় গ্রিড ও ভিডিও: ডান কোণ থেকে জিরো থেকে হঠাৎ বড় 3.5/3.5, সেন্টারে morph */
-    .box-two {
+    /* চারটি কোণে হলুদ ২×২ পিক্সেল */
+    .corner-pixel {
       position: absolute;
-      right: 4%;
-      bottom: 6%;
-      width: 78%;
-      aspect-ratio: 3.5 / 3.5;
-      border: 1.5px solid rgba(203, 213, 225, 0.9);
-      background: rgba(15, 23, 42, 0.22);
-      overflow: hidden;
+      width: 2px;
+      height: 2px;
+      background: #facc15;
+      box-shadow: 0 0 0 2px #facc15, 0 0 8px rgba(250, 204, 21, 0.95);
+      z-index: 10;
+    }
+    .cp-tl { left: -1px; top: -1px; }
+    .cp-tr { right: -1px; top: -1px; }
+    .cp-bl { left: -1px; bottom: -1px; }
+    .cp-br { right: -1px; bottom: -1px; }
+
+    /* চার কোণের দুটি কোণে লেখা */
+    .ref2-text-wild {
+      position: absolute;
+      right: 6%;
+      bottom: calc(74% + 8px);
+      color: #f8fafc;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -1px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.88);
+    }
+    .ref2-text-small {
+      position: absolute;
+      left: 5%;
+      top: calc(26% + 8px);
+      color: #e2e8f0;
+      font-size: 11px;
+      line-height: 1.25;
+      letter-spacing: 0.9px;
+      text-align: right;
+      width: 12%;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.92);
+    }
+
+    /* তৃতীয় রেফারেন্স (box 04.jpg): পেছনে ধূসর/ঝাপসা ব্যাকগ্রাউন্ড + সামনে রঙিন video01.mp4 + BLOOM */
+    .ref3-layer {
+      position: absolute;
+      inset: 0;
       opacity: 0;
-      transform: translate(22%, 22%) scale(0);
-      transform-origin: right bottom;
-      transition:
-        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.25s ease,
-        right 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-        bottom 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-        width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform, right, bottom, width, opacity;
-      z-index: 8;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      overflow: hidden;
     }
-
-    .box-two.burst-35 {
+    .ref3-layer.show {
       opacity: 1;
-      transform: translate(0, 0) scale(1);
     }
 
-    .box-two.morph-center {
-      right: 50%;
-      bottom: 50%;
-      width: 74%;
-      aspect-ratio: 3.5 / 3.5;
-      opacity: 1;
-      transform: translate(50%, 50%) scale(1) skew(0deg, 0deg);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    .ref3-bg-blur {
+      position: absolute;
+      inset: -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 24px);
+      object-fit: cover;
+      filter: grayscale(100%) blur(10px) brightness(0.72);
+      z-index: 1;
     }
 
-    .box-two video {
+    .ref3-grid-v1, .ref3-grid-v2 {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 1.5px;
+      background: rgba(203, 213, 225, 0.72);
+      z-index: 4;
+    }
+    .ref3-grid-v1 { left: 10%; }
+    .ref3-grid-v2 { left: 60%; }
+
+    .ref3-grid-h {
+      position: absolute;
+      left: 0; right: 0;
+      top: 26%;
+      height: 1.5px;
+      background: rgba(203, 213, 225, 0.72);
+      z-index: 4;
+    }
+
+    .ref3-main-window {
+      position: absolute;
+      left: 10%;
+      width: 50%;
+      top: 26%;
+      bottom: 0;
+      overflow: hidden;
+      border-right: 1.5px solid rgba(203, 213, 225, 0.78);
+      border-left: 1.5px solid rgba(203, 213, 225, 0.78);
+      z-index: 3;
+      transform: scale(0.92);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ref3-layer.show .ref3-main-window {
+      transform: scale(1);
+    }
+    .ref3-main-window video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .ref3-bloom {
+      position: absolute;
+      left: calc(60% + 8px);
+      bottom: calc(74% + 6px);
+      color: #dc2626;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 0.88;
+      letter-spacing: -1px;
+      z-index: 5;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    }
+
+    .ref3-beauty {
+      position: absolute;
+      left: 2%;
+      bottom: calc(74% + 8px);
+      color: #f8fafc;
+      font-size: 10px;
+      line-height: 1.2;
+      text-align: right;
+      width: 7%;
+      z-index: 5;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.85);
     }
   </style>
 </head>
@@ -271,18 +410,48 @@
       </div>
     </div>
 
-    <!-- সাদা ব্যাকগ্রাউন্ড ছাড়া সরাসরি ম্যাপের ওপর গ্রে গ্রিড ও morph ভিডিও -->
+    <!-- স্বচ্ছ গ্রিড স্টেজ -->
     <div id="gridStage">
-      <div class="grey-map-grid"></div>
-      <div class="grey-crosshair-v center-v"></div>
-      <div class="grey-crosshair-h center-h"></div>
-
-      <div id="boxOne" class="box-one">
-        <video id="vidLama" src="lama03.mp4" playsinline muted loop preload="auto"></video>
+      <!-- রেফারেন্স ১: box 01.jpg -->
+      <div id="ref1Layer" class="ref1-layer">
+        <div class="ref1-v"></div>
+        <div class="ref1-h"></div>
+        <div class="ref1-stillness">STILLNESS</div>
+        <div class="ref1-sub-top">STILLNESS<br>HAS ITS<br>OWN<br>SOUND.</div>
+        <div class="ref1-sub-bot">SOME<br>JOURNEYS<br>MOVE SLOW</div>
+        <div class="ref1-horizon">HORIZON</div>
       </div>
 
-      <div id="boxTwo" class="box-two">
-        <video id="vidMain" src="video01.mp4" playsinline muted loop preload="auto"></video>
+      <!-- রেফারেন্স ২: box03.jpg (2.5x2.5 + 4 কোণে হলুদ 2x2 পিক্সেল) -->
+      <div id="ref2Layer" class="ref2-layer">
+        <div class="ref2-grid-line-v1"></div>
+        <div class="ref2-grid-line-v2"></div>
+        <div class="ref2-grid-line-h1"></div>
+        <div class="ref2-grid-line-h2"></div>
+
+        <div class="ref2-text-small">SMALL<br>THINGS<br>CARRY<br>BIG SONGS</div>
+        <div class="ref2-text-wild">WILD.</div>
+
+        <div id="ref2VideoBox" class="ref2-video-box">
+          <div class="corner-pixel cp-tl"></div>
+          <div class="corner-pixel cp-tr"></div>
+          <div class="corner-pixel cp-bl"></div>
+          <div class="corner-pixel cp-br"></div>
+          <video id="vidLama" src="lama03.mp4" playsinline muted loop preload="auto"></video>
+        </div>
+      </div>
+
+      <!-- রেফারেন্স ৩: box 04.jpg -->
+      <div id="ref3Layer" class="ref3-layer">
+        <video id="vidMainBg" class="ref3-bg-blur" src="video01.mp4" playsinline muted loop preload="auto"></video>
+        <div class="ref3-main-window">
+          <video id="vidMain" src="video01.mp4" playsinline muted loop preload="auto"></video>
+        </div>
+        <div class="ref3-grid-v1"></div>
+        <div class="ref3-grid-v2"></div>
+        <div class="ref3-grid-h"></div>
+        <div class="ref3-beauty">BEAUTY<br>TAKES<br>ITS TIME</div>
+        <div class="ref3-bloom">BLOOM</div>
       </div>
     </div>
   </div>
@@ -395,35 +564,35 @@
     const lerp = (a, b, t) => a + (b - a) * t;
 
     function startSequence(gopalganjMarker, benapoleMarker) {
-      const GOPALGANJ_MS = 3000;      // 0–3s: গোপালগঞ্জ
+      const GOPALGANJ_MS = 3000;        // 0–3s: গোপালগঞ্জ
       const ZOOM_TO_BENAPOLE_MS = 3000; // 3–6s: জুম আউট হয়ে নিচে গিয়ে বেনাপোল
-      const BENAPOLE_MS = 3000;       // 6–9s: বেনাপোল অ্যারো + লেখা
-      const BOX1_PLAY_MS = 5000;      // 9–14s: প্রথম ভিডিও (lama03.mp4) 3/3 বক্সে
-      const BOX1_DOCK_MS = 900;       // 14–14.9s: morph হয়ে কোণে গিয়ে হালকা ঝাপসা
-      const BOX2_BURST_MS = 550;      // 14.9–15.45s: ডান কোণে 0 -> 3.5/3.5
-      const BOX2_MORPH_MS = 850;      // 15.45–16.3s: সেন্টারে morph
-      const BOX2_PLAY_MS = 4800;      // 16.3–21.1s: দ্বিতীয় ভিডিও (video01.mp4) শো
+      const BENAPOLE_MS = 3000;         // 6–9s: বেনাপোল অ্যারো + লেখা
+      const REF1_INTRO_MS = 1100;       // 9–10.1s: box 01.jpg গ্রিড
+      const REF2_PLAY_MS = 5000;        // 10.1–15.1s: box03.jpg 2.5x2.5 + lama03.mp4
+      const REF3_PLAY_MS = 6000;        // 15.1–21.1s: box 04.jpg + video01.mp4
 
       const startTime = performance.now();
 
       const gridStage = document.getElementById('gridStage');
-      const boxOne = document.getElementById('boxOne');
-      const boxTwo = document.getElementById('boxTwo');
+      const ref1Layer = document.getElementById('ref1Layer');
+      const ref2Layer = document.getElementById('ref2Layer');
+      const ref2VideoBox = document.getElementById('ref2VideoBox');
+      const ref3Layer = document.getElementById('ref3Layer');
       const vidLama = document.getElementById('vidLama');
       const vidMain = document.getElementById('vidMain');
+      const vidMainBg = document.getElementById('vidMainBg');
 
       let shownGopalganj = false;
       let shownBenapole = false;
-      let openedBoxOne = false;
-      let dockedBoxOne = false;
-      let burstBoxTwo = false;
-      let morphedBoxTwo = false;
-      let endedAll = false;
+      let enteredRef1 = false;
+      let enteredRef2 = false;
+      let enteredRef3 = false;
+      let finishedAll = false;
 
       function frame(now) {
         const elapsed = now - startTime;
 
-        // 1. 0–3s: গোপালগঞ্জ
+        // 0–3s: গোপালগঞ্জ
         if (elapsed <= GOPALGANJ_MS) {
           if (!shownGopalganj) {
             shownGopalganj = true;
@@ -434,7 +603,7 @@
           return;
         }
 
-        // 2. 3–6s: জুম আউট হয়ে নিচে গিয়ে বেনাপোল
+        // 3–6s: জুম আউট হয়ে নিচে গিয়ে বেনাপোল
         const moveElapsed = elapsed - GOPALGANJ_MS;
         if (moveElapsed <= ZOOM_TO_BENAPOLE_MS) {
           hideIsoLabel();
@@ -455,7 +624,7 @@
           return;
         }
 
-        // 3. 6–9s: বেনাপোলে দ্বিতীয় অ্যারো + লেখা
+        // 6–9s: বেনাপোল অ্যারো + লেখা
         const benapoleElapsed = moveElapsed - ZOOM_TO_BENAPOLE_MS;
         if (benapoleElapsed <= BENAPOLE_MS) {
           benapoleMarker.getElement().style.opacity = '1';
@@ -474,47 +643,45 @@
           return;
         }
 
-        // 4. 9s+: সরাসরি ম্যাপের ওপর গ্রে গ্রিড + প্রথম ভিডিও (3/3) -> কোণে blur -> দ্বিতীয় ভিডিও (3.5/3.5 morph)
+        // 9s+: রেফারেন্স ১ -> রেফারেন্স ২ (2.5x2.5) -> রেফারেন্স ৩
         const stageElapsed = benapoleElapsed - BENAPOLE_MS;
 
-        if (!openedBoxOne) {
-          openedBoxOne = true;
+        if (!enteredRef1) {
+          enteredRef1 = true;
           hideIsoLabel();
           gridStage.classList.add('active');
-          boxOne.classList.add('open-3x3');
+          ref1Layer.classList.add('show');
+        }
+
+        if (stageElapsed >= REF1_INTRO_MS && !enteredRef2) {
+          enteredRef2 = true;
+          ref1Layer.classList.remove('show');
+          ref2Layer.classList.add('show');
+          ref2VideoBox.classList.add('burst');
           vidLama.currentTime = 0;
           vidLama.play().catch(() => {});
         }
 
-        if (stageElapsed >= BOX1_PLAY_MS && !dockedBoxOne) {
-          dockedBoxOne = true;
-          boxOne.classList.remove('open-3x3');
-          boxOne.classList.add('dock-corner');
-        }
-
-        const burstAt = BOX1_PLAY_MS + BOX1_DOCK_MS;
-        if (stageElapsed >= burstAt && !burstBoxTwo) {
-          burstBoxTwo = true;
-          boxTwo.classList.add('burst-35');
-          vidMain.currentTime = 0;
-          vidMain.play().catch(() => {});
-        }
-
-        const morphAt = burstAt + BOX2_BURST_MS;
-        if (stageElapsed >= morphAt && !morphedBoxTwo) {
-          morphedBoxTwo = true;
-          boxTwo.classList.add('morph-center');
-        }
-
-        const finishAt = morphAt + BOX2_MORPH_MS + BOX2_PLAY_MS;
-        if (stageElapsed >= finishAt && !endedAll) {
-          endedAll = true;
+        const ref3StartAt = REF1_INTRO_MS + REF2_PLAY_MS;
+        if (stageElapsed >= ref3StartAt && !enteredRef3) {
+          enteredRef3 = true;
           vidLama.pause();
+          ref2Layer.classList.remove('show');
+          ref3Layer.classList.add('show');
+          vidMain.currentTime = 0;
+          vidMainBg.currentTime = 0;
+          vidMain.play().catch(() => {});
+          vidMainBg.play().catch(() => {});
+        }
+
+        if (stageElapsed >= ref3StartAt + REF3_PLAY_MS && !finishedAll) {
+          finishedAll = true;
           vidMain.pause();
+          vidMainBg.pause();
           return;
         }
 
-        if (!endedAll) {
+        if (!finishedAll) {
           requestAnimationFrame(frame);
         }
       }
