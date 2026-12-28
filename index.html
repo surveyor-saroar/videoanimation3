@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Clear Map, Isometric Labels & Fast Smooth Cards</title>
+  <title>videoanimation3 - 25% Smaller Cards & Straight Cyan Leader Line</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -92,15 +92,65 @@
       will-change: transform;
     }
 
-    /* ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক লেখা (বাম থেকে ডানে স্লাইড হয়ে বের হবে) */
-    .iso-label-mask {
+    /* সেন্টার-লকড স্ট্রেট লিডার লাইন লেয়ার */
+    #leaderLayer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 28;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    #leaderAnchorGroup {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 30;
+      pointer-events: none;
+      transform: translate(-9999px, -9999px);
+      will-change: transform;
+    }
+
+    .anchor-pulse-dot {
       position: absolute;
       left: 50%;
       top: 50%;
-      z-index: 30;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(34, 211, 238, 0.65);
+      transform: translate(-50%, -50%);
+      animation: anchorDotPulse 1.35s ease-out infinite;
+    }
+
+    @keyframes anchorDotPulse {
+      0% { transform: translate(-50%, -50%) scale(0.75); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+
+    .anchor-square {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      background: #22d3ee;
+      border: 2px solid #ecfeff;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.95);
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    /* ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক লেখা (স্ট্রেট লিডার লাইনের শেষ মাথায় যুক্ত) */
+    .iso-label-mask {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 31;
       pointer-events: none;
       overflow: hidden;
-      transform: translate(18px, -38px) perspective(600px) rotateX(22deg) skewX(-12deg);
+      transform-origin: left center;
+      will-change: transform;
     }
 
     .iso-label-text {
@@ -109,6 +159,7 @@
       font-family: 'Mina', sans-serif;
       font-size: 30px;
       font-weight: 700;
+      line-height: 1.05;
       letter-spacing: 0.6px;
       background: none;
       border: none;
@@ -132,7 +183,7 @@
       position: absolute;
       left: 18px;
       top: 24px;
-      z-index: 30;
+      z-index: 32;
       padding: 8px 14px;
       border-radius: 8px;
       background: rgba(15, 23, 42, 0.78);
@@ -175,14 +226,14 @@
       opacity: 0;
     }
 
+    /* আগের 66% থেকে আরও ২৫% ছোট -> 49.5% */
     .stack-card {
       position: absolute;
-      width: 66%;
+      width: 49.5%;
       aspect-ratio: 3 / 4;
-      border-radius: 22px;
+      border-radius: 20px;
       background: #111827;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      /* কার্ডের নিচের শ্যাডো */
       box-shadow: 0 28px 55px rgba(0, 0, 0, 0.72), 0 10px 24px rgba(0, 0, 0, 0.55);
       overflow: hidden;
       opacity: 0;
@@ -236,8 +287,26 @@
   <div id="workArea">
     <div id="map"></div>
 
-    <!-- ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক লেখা (অ্যারোর পাশ থেকে বাম -> ডান) -->
-    <div class="iso-label-mask">
+    <!-- সেন্টার-লকড স্ট্রেট লিডার লাইন -->
+    <svg id="leaderLayer" xmlns="http://www.w3.org/2000/svg">
+      <line
+        id="straightLeaderLine"
+        x1="0" y1="0" x2="0" y2="0"
+        stroke="#22d3ee"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        opacity="0"
+      />
+    </svg>
+
+    <!-- গোপালগঞ্জের কেন্দ্রবিন্দুতে 12px × 12px সায়ান অ্যাঙ্কর বক্স + পালস ডট -->
+    <div id="leaderAnchorGroup">
+      <div class="anchor-pulse-dot"></div>
+      <div class="anchor-square"></div>
+    </div>
+
+    <!-- ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক লেখা (সোজা লাইনের শেষ মাথায় যুক্ত) -->
+    <div id="isoLabelMask" class="iso-label-mask">
       <span id="isoLabelText" class="iso-label-text">গোপালগঞ্জ</span>
     </div>
 
@@ -259,7 +328,6 @@
     const GEOBOUNDARIES_BGD_API = 'https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM0/';
     const OSRM_ROUTE_API = `https://router.project-osrm.org/route/v1/driving/${GOPALGANJ[0]},${GOPALGANJ[1]};${BENAPOLE[0]},${BENAPOLE[1]}?overview=full&geometries=geojson`;
 
-    // ৪টি কার্ডে কোনো লেখা নেই, শুধু ভিডিও
     const cardsData = [
       { video: "video01.mp4" },
       { video: "video01.mp4" },
@@ -302,6 +370,55 @@
       renderWorldCopies: false,
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     });
+
+    const leaderLine = document.getElementById('straightLeaderLine');
+    const leaderAnchorGroup = document.getElementById('leaderAnchorGroup');
+    const isoLabelMask = document.getElementById('isoLabelMask');
+    const isoLabelText = document.getElementById('isoLabelText');
+
+    let leaderCoords = GOPALGANJ;
+    let leaderVisible = false;
+
+    function syncLeaderCallout() {
+      if (!leaderVisible) {
+        leaderLine.setAttribute('opacity', '0');
+        leaderAnchorGroup.style.transform = 'translate(-9999px, -9999px)';
+        isoLabelMask.style.opacity = '0';
+        return;
+      }
+
+      const pt = map.project(leaderCoords);
+      const ax = pt.x;
+      const ay = pt.y;
+
+      // একটান সোজা লাইন: অ্যাঙ্কর কেন্দ্র থেকে ডান-উপরে লেখার শেষ মাথা পর্যন্ত
+      const lineLen = 145;
+      const angleRad = (-22 * Math.PI) / 180;
+      const ex = ax + Math.cos(angleRad) * lineLen;
+      const ey = ay + Math.sin(angleRad) * lineLen;
+
+      leaderAnchorGroup.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`;
+      leaderLine.setAttribute('x1', ax.toFixed(1));
+      leaderLine.setAttribute('y1', ay.toFixed(1));
+      leaderLine.setAttribute('x2', ex.toFixed(1));
+      leaderLine.setAttribute('y2', ey.toFixed(1));
+      leaderLine.setAttribute('opacity', '1');
+
+      // সোজা লাইনের শেষ মাথায় লেখা যুক্ত (ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক স্টাইল)
+      const labelWidth = isoLabelText.getBoundingClientRect().width || 110;
+      const endX = ex + labelWidth;
+      const endY = ey;
+
+      leaderLine.setAttribute('x2', endX.toFixed(1));
+      leaderLine.setAttribute('y2', endY.toFixed(1));
+
+      isoLabelMask.style.opacity = '1';
+      isoLabelMask.style.transform =
+        `translate3d(${ex.toFixed(1)}px, ${(ey - 22).toFixed(1)}px, 0) perspective(600px) rotateX(22deg) skewX(-12deg)`;
+    }
+
+    map.on('move', syncLeaderCallout);
+    map.on('render', syncLeaderCallout);
 
     function toBanglaDigits(num) {
       const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -372,16 +489,20 @@
       el.classList.add('show');
     }
 
-    function showIsoLabel(text) {
-      const el = document.getElementById('isoLabelText');
-      el.classList.remove('show');
-      el.textContent = text;
-      void el.offsetWidth;
-      el.classList.add('show');
+    function showIsoLabel(text, coords) {
+      leaderCoords = coords;
+      leaderVisible = true;
+      isoLabelText.classList.remove('show');
+      isoLabelText.textContent = text;
+      syncLeaderCallout();
+      void isoLabelText.offsetWidth;
+      isoLabelText.classList.add('show');
     }
 
     function hideIsoLabel() {
-      document.getElementById('isoLabelText').classList.remove('show');
+      leaderVisible = false;
+      isoLabelText.classList.remove('show');
+      syncLeaderCallout();
     }
 
     async function fetchGeoBoundariesBgd() {
@@ -420,7 +541,6 @@
       setTimeout(() => el.classList.remove(className), duration);
     }
 
-    // Smart Stack Side কার্ড লজিক (১ সেকেন্ডের ভেতর ৪টি কার্ড স্মুথলি প্রবেশ করবে)
     const cardGroup = document.getElementById('cardGroup');
     const colorFlash = document.getElementById('colorFlash');
     let activeVideos = [];
@@ -461,7 +581,6 @@
         card.style.zIndex = index + 1;
         card.style.opacity = '0';
         card.style.transform = getInitialTransform(fromSide);
-        // কোনো লেখা নেই, শুধু ভিডিও
         card.innerHTML = `<video src="${data.video}" muted loop playsinline preload="auto"></video>`;
         const video = card.querySelector('video');
         activeVideos.push(video);
@@ -474,7 +593,6 @@
       const cardElements = createCards(fromSide);
       void cardGroup.offsetWidth;
 
-      // ৪টি কার্ড ১ সেকেন্ডের ভেতর স্মুথলি প্রবেশ করবে (০, ২৫০, ৫০০, ৭৫০ms)
       const inInterval = 250;
       const enterDuration = 650;
       const zoomDelay = 600;
@@ -537,11 +655,8 @@
     function startCameraSequence(routeMetrics, arrowObj) {
       const totalKm = routeMetrics.totalKm;
 
-      // ১. প্রথমে ৩ সেকেন্ড গোপালগঞ্জে আইসোমেট্রিক লেখা “গোপালগঞ্জ” দেখাবে
       const INTRO_GOPALGANJ_MS = 3000;
-      // ২. তারপর ৫ সেকেন্ডে স্মুথলি গোপালগঞ্জ -> বেনাপোল
       const ROUTE_DURATION_MS = 5000;
-      // ৩. বেনাপোলে পৌঁছে “বেনাপোল” লেখা দেখানোর পর ৪টি কার্ড প্রবেশ করবে
       const BENAPOLE_HOLD_MS = 1800;
 
       const startTime = performance.now();
@@ -556,11 +671,10 @@
       function frame(now) {
         const elapsed = now - startTime;
 
-        // ধাপ ১: ০–৩ সেকেন্ড (গোপালগঞ্জ ইন্ট্রো + বাম থেকে ডানে “গোপালগঞ্জ”)
         if (elapsed <= INTRO_GOPALGANJ_MS) {
           if (!showedGopalganj) {
             showedGopalganj = true;
-            showIsoLabel('গোপালগঞ্জ');
+            showIsoLabel('গোপালগঞ্জ', GOPALGANJ);
           }
           const p = elapsed / INTRO_GOPALGANJ_MS;
           const e = easeInOutSine(p);
@@ -577,14 +691,14 @@
             bearing: curBearing
           });
 
+          syncLeaderCallout();
           requestAnimationFrame(frame);
           return;
         }
 
-        // ধাপ ২: ৩–৮ সেকেন্ড (৫ সেকেন্ডে স্মুথলি গোপালগঞ্জ -> বেনাপোল)
         const routeElapsed = elapsed - INTRO_GOPALGANJ_MS;
         if (routeElapsed <= ROUTE_DURATION_MS) {
-          if (routeElapsed < 400) hideIsoLabel();
+          if (routeElapsed < 350) hideIsoLabel();
 
           const p = routeElapsed / ROUTE_DURATION_MS;
           const e = easeInOutSine(p);
@@ -615,11 +729,10 @@
           return;
         }
 
-        // ধাপ ৩: বেনাপোলে পৌঁছে আইসোমেট্রিক “বেনাপোল” লেখা
         if (!showedBenapole) {
           showedBenapole = true;
           kmToastEl.classList.remove('show');
-          showIsoLabel('বেনাপোল');
+          showIsoLabel('বেনাপোল', BENAPOLE);
         }
 
         arrowObj.marker.setLngLat(BENAPOLE);
@@ -638,11 +751,11 @@
             bearing: curBearing
           });
 
+          syncLeaderCallout();
           requestAnimationFrame(frame);
           return;
         }
 
-        // ধাপ ৪: ম্যাপের ওপর কোনো ব্লার ছাড়াই ৪টি কার্ড ১ সেকেন্ডের ভেতর স্মুথলি প্রবেশ করবে
         if (!cardsStarted) {
           cardsStarted = true;
           hideIsoLabel();
