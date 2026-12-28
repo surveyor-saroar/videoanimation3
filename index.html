@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Box 01 -> Box 03 (2.5x2.5) -> Box 04</title>
+  <title>videoanimation3 - Single Grid Sequential Videos to Map</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -133,7 +133,7 @@
       background: transparent;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.35s ease;
       font-family: 'Oswald', 'Mina', sans-serif;
     }
 
@@ -178,7 +178,7 @@
       font-weight: 700;
       line-height: 0.9;
       letter-spacing: -1px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
     .ref1-sub-top {
       position: absolute;
@@ -189,7 +189,7 @@
       line-height: 1.15;
       letter-spacing: 0.8px;
       text-transform: uppercase;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
     }
     .ref1-horizon {
       position: absolute;
@@ -200,7 +200,7 @@
       font-weight: 700;
       line-height: 0.9;
       letter-spacing: -1px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
     .ref1-sub-bot {
       position: absolute;
@@ -212,16 +212,16 @@
       text-align: right;
       letter-spacing: 0.8px;
       text-transform: uppercase;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
     }
 
-    /* দ্বিতীয় রেফারেন্স (box03.jpg): হঠাৎ 2.5x2.5 বড় + ৪ কোণে ২x২ হলুদ পিক্সেল + গ্রিড ও ২ কোণে লেখা */
+    /* প্রথম ভিডিওর গ্রিড লেয়ার (box03.jpg: 2.5x2.5 + 4 কোণে হলুদ 2x2 পিক্সেল + 2 কোণে লেখা) */
     .ref2-layer {
       position: absolute;
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.25s ease;
     }
     .ref2-layer.show {
       opacity: 1;
@@ -254,11 +254,13 @@
       border: 1.5px solid rgba(203, 213, 225, 0.9);
       background: #0b1120;
       overflow: visible;
+      opacity: 0;
       transform: scale(0);
-      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
       z-index: 6;
     }
     .ref2-video-box.burst {
+      opacity: 1;
       transform: scale(1);
     }
     .ref2-video-box video {
@@ -292,7 +294,7 @@
       font-weight: 700;
       line-height: 0.9;
       letter-spacing: -1px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.88);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.88);
     }
     .ref2-text-small {
       position: absolute;
@@ -304,98 +306,7 @@
       letter-spacing: 0.9px;
       text-align: right;
       width: 12%;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.92);
-    }
-
-    /* তৃতীয় রেফারেন্স (box 04.jpg): পেছনে ধূসর/ঝাপসা ব্যাকগ্রাউন্ড + সামনে রঙিন video01.mp4 + BLOOM */
-    .ref3-layer {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
-      overflow: hidden;
-    }
-    .ref3-layer.show {
-      opacity: 1;
-    }
-
-    .ref3-bg-blur {
-      position: absolute;
-      inset: -12px;
-      width: calc(100% + 24px);
-      height: calc(100% + 24px);
-      object-fit: cover;
-      filter: grayscale(100%) blur(10px) brightness(0.72);
-      z-index: 1;
-    }
-
-    .ref3-grid-v1, .ref3-grid-v2 {
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 1.5px;
-      background: rgba(203, 213, 225, 0.72);
-      z-index: 4;
-    }
-    .ref3-grid-v1 { left: 10%; }
-    .ref3-grid-v2 { left: 60%; }
-
-    .ref3-grid-h {
-      position: absolute;
-      left: 0; right: 0;
-      top: 26%;
-      height: 1.5px;
-      background: rgba(203, 213, 225, 0.72);
-      z-index: 4;
-    }
-
-    .ref3-main-window {
-      position: absolute;
-      left: 10%;
-      width: 50%;
-      top: 26%;
-      bottom: 0;
-      overflow: hidden;
-      border-right: 1.5px solid rgba(203, 213, 225, 0.78);
-      border-left: 1.5px solid rgba(203, 213, 225, 0.78);
-      z-index: 3;
-      transform: scale(0.92);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .ref3-layer.show .ref3-main-window {
-      transform: scale(1);
-    }
-    .ref3-main-window video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .ref3-bloom {
-      position: absolute;
-      left: calc(60% + 8px);
-      bottom: calc(74% + 6px);
-      color: #dc2626;
-      font-size: 52px;
-      font-weight: 700;
-      line-height: 0.88;
-      letter-spacing: -1px;
-      z-index: 5;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
-    }
-
-    .ref3-beauty {
-      position: absolute;
-      left: 2%;
-      bottom: calc(74% + 8px);
-      color: #f8fafc;
-      font-size: 10px;
-      line-height: 1.2;
-      text-align: right;
-      width: 7%;
-      z-index: 5;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
     }
   </style>
 </head>
@@ -410,9 +321,8 @@
       </div>
     </div>
 
-    <!-- স্বচ্ছ গ্রিড স্টেজ -->
+    <!-- স্বচ্ছ গ্রিড স্টেজ (একই গ্রিডে পরপর lama03.mp4 -> video01.mp4) -->
     <div id="gridStage">
-      <!-- রেফারেন্স ১: box 01.jpg -->
       <div id="ref1Layer" class="ref1-layer">
         <div class="ref1-v"></div>
         <div class="ref1-h"></div>
@@ -422,7 +332,6 @@
         <div class="ref1-horizon">HORIZON</div>
       </div>
 
-      <!-- রেফারেন্স ২: box03.jpg (2.5x2.5 + 4 কোণে হলুদ 2x2 পিক্সেল) -->
       <div id="ref2Layer" class="ref2-layer">
         <div class="ref2-grid-line-v1"></div>
         <div class="ref2-grid-line-v2"></div>
@@ -437,21 +346,8 @@
           <div class="corner-pixel cp-tr"></div>
           <div class="corner-pixel cp-bl"></div>
           <div class="corner-pixel cp-br"></div>
-          <video id="vidLama" src="lama03.mp4" playsinline muted loop preload="auto"></video>
+          <video id="slotVideo" src="lama03.mp4" playsinline muted loop preload="auto"></video>
         </div>
-      </div>
-
-      <!-- রেফারেন্স ৩: box 04.jpg -->
-      <div id="ref3Layer" class="ref3-layer">
-        <video id="vidMainBg" class="ref3-bg-blur" src="video01.mp4" playsinline muted loop preload="auto"></video>
-        <div class="ref3-main-window">
-          <video id="vidMain" src="video01.mp4" playsinline muted loop preload="auto"></video>
-        </div>
-        <div class="ref3-grid-v1"></div>
-        <div class="ref3-grid-v2"></div>
-        <div class="ref3-grid-h"></div>
-        <div class="ref3-beauty">BEAUTY<br>TAKES<br>ITS TIME</div>
-        <div class="ref3-bloom">BLOOM</div>
       </div>
     </div>
   </div>
@@ -567,9 +463,10 @@
       const GOPALGANJ_MS = 3000;        // 0–3s: গোপালগঞ্জ
       const ZOOM_TO_BENAPOLE_MS = 3000; // 3–6s: জুম আউট হয়ে নিচে গিয়ে বেনাপোল
       const BENAPOLE_MS = 3000;         // 6–9s: বেনাপোল অ্যারো + লেখা
-      const REF1_INTRO_MS = 1100;       // 9–10.1s: box 01.jpg গ্রিড
-      const REF2_PLAY_MS = 5000;        // 10.1–15.1s: box03.jpg 2.5x2.5 + lama03.mp4
-      const REF3_PLAY_MS = 6000;        // 15.1–21.1s: box 04.jpg + video01.mp4
+      const REF1_INTRO_MS = 1100;       // 9–10.1s: প্রথম রেফারেন্সের গ্রিড
+      const VIDEO_HOLD_MS = 7000;       // প্রতিটি ভিডিও ৭ সেকেন্ড
+      const RESET_ZERO_MS = 450;        // 0 পজিশনে ফেরার সময়
+      const RETURN_TO_MAP_MS = 1000;    // 0 পজিশনে আসার ১ সেকেন্ড পর ম্যাপে ফেরা
 
       const startTime = performance.now();
 
@@ -577,17 +474,32 @@
       const ref1Layer = document.getElementById('ref1Layer');
       const ref2Layer = document.getElementById('ref2Layer');
       const ref2VideoBox = document.getElementById('ref2VideoBox');
-      const ref3Layer = document.getElementById('ref3Layer');
-      const vidLama = document.getElementById('vidLama');
-      const vidMain = document.getElementById('vidMain');
-      const vidMainBg = document.getElementById('vidMainBg');
+      const slotVideo = document.getElementById('slotVideo');
 
       let shownGopalganj = false;
       let shownBenapole = false;
       let enteredRef1 = false;
-      let enteredRef2 = false;
-      let enteredRef3 = false;
-      let finishedAll = false;
+      let playedFirstVideo = false;
+      let resetAfterFirst = false;
+      let playedSecondVideo = false;
+      let resetAfterSecond = false;
+      let returnedToMap = false;
+
+      function playInGrid(src) {
+        ref2Layer.classList.add('show');
+        ref2VideoBox.classList.remove('burst');
+        slotVideo.pause();
+        slotVideo.src = src;
+        slotVideo.currentTime = 0;
+        void ref2VideoBox.offsetWidth;
+        ref2VideoBox.classList.add('burst');
+        slotVideo.play().catch(() => {});
+      }
+
+      function resetToZero() {
+        ref2VideoBox.classList.remove('burst');
+        slotVideo.pause();
+      }
 
       function frame(now) {
         const elapsed = now - startTime;
@@ -643,7 +555,7 @@
           return;
         }
 
-        // 9s+: রেফারেন্স ১ -> রেফারেন্স ২ (2.5x2.5) -> রেফারেন্স ৩
+        // 9s+: গ্রিড ও পরপর দুটি ভিডিও
         const stageElapsed = benapoleElapsed - BENAPOLE_MS;
 
         if (!enteredRef1) {
@@ -653,35 +565,43 @@
           ref1Layer.classList.add('show');
         }
 
-        if (stageElapsed >= REF1_INTRO_MS && !enteredRef2) {
-          enteredRef2 = true;
+        const firstStart = REF1_INTRO_MS;
+        const firstEnd = firstStart + VIDEO_HOLD_MS;
+        const secondStart = firstEnd + RESET_ZERO_MS;
+        const secondEnd = secondStart + VIDEO_HOLD_MS;
+        const secondZeroEnd = secondEnd + RESET_ZERO_MS;
+        const mapReturnAt = secondZeroEnd + RETURN_TO_MAP_MS;
+
+        if (stageElapsed >= firstStart && !playedFirstVideo) {
+          playedFirstVideo = true;
           ref1Layer.classList.remove('show');
-          ref2Layer.classList.add('show');
-          ref2VideoBox.classList.add('burst');
-          vidLama.currentTime = 0;
-          vidLama.play().catch(() => {});
+          playInGrid('lama03.mp4');
         }
 
-        const ref3StartAt = REF1_INTRO_MS + REF2_PLAY_MS;
-        if (stageElapsed >= ref3StartAt && !enteredRef3) {
-          enteredRef3 = true;
-          vidLama.pause();
+        if (stageElapsed >= firstEnd && !resetAfterFirst) {
+          resetAfterFirst = true;
+          resetToZero();
+        }
+
+        if (stageElapsed >= secondStart && !playedSecondVideo) {
+          playedSecondVideo = true;
+          playInGrid('video01.mp4');
+        }
+
+        if (stageElapsed >= secondEnd && !resetAfterSecond) {
+          resetAfterSecond = true;
+          resetToZero();
+        }
+
+        if (stageElapsed >= mapReturnAt && !returnedToMap) {
+          returnedToMap = true;
           ref2Layer.classList.remove('show');
-          ref3Layer.classList.add('show');
-          vidMain.currentTime = 0;
-          vidMainBg.currentTime = 0;
-          vidMain.play().catch(() => {});
-          vidMainBg.play().catch(() => {});
-        }
-
-        if (stageElapsed >= ref3StartAt + REF3_PLAY_MS && !finishedAll) {
-          finishedAll = true;
-          vidMain.pause();
-          vidMainBg.pause();
+          gridStage.classList.remove('active');
+          map.flyTo({ center: BENAPOLE, zoom: 11.4, pitch: 20, bearing: 0, duration: 1400 });
           return;
         }
 
-        if (!finishedAll) {
+        if (!returnedToMap) {
           requestAnimationFrame(frame);
         }
       }
