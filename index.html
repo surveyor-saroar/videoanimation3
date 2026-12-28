@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Gopalganj, Benapole & Swiss Grid Dual Video</title>
+  <title>videoanimation3 - Transparent Grey Grid & Morph Video Sequence</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -89,7 +89,7 @@
       display: block;
     }
 
-    /* ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক লেখা (অ্যারোর ভেতর থেকে ডান দিকে বের হবে) */
+    /* ব্যাকগ্রাউন্ড ছাড়া আইসোমেট্রিক লেখা */
     #isoLabelAnchor {
       position: absolute;
       left: 0;
@@ -114,9 +114,7 @@
       font-weight: 700;
       line-height: 1.08;
       white-space: nowrap;
-      text-shadow:
-        0 3px 10px rgba(0, 0, 0, 0.92),
-        0 1px 2px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.92), 0 1px 2px rgba(0, 0, 0, 0.95);
       transform: translateX(-108%);
       opacity: 0;
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
@@ -127,156 +125,138 @@
       opacity: 1;
     }
 
-    /* ৯–১৯ সেকেন্ড: সুইস গ্রিড ও গাইডলাইন মোশন স্টেজ */
-    #swissStage {
+    /* স্বচ্ছ গ্রিড স্টেজ (সাদা ব্যাকগ্রাউন্ড নেই, সরাসরি ম্যাপের ওপর) */
+    #gridStage {
       position: absolute;
       inset: 0;
-      z-index: 50;
-      background: #ffffff;
-      color: #991b1b;
-      opacity: 0;
+      z-index: 45;
+      background: transparent;
       pointer-events: none;
-      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.25s ease;
       font-family: 'Oswald', 'Mina', sans-serif;
-      transition: opacity 0.2s ease;
     }
 
-    #swissStage.active {
+    #gridStage.active {
       opacity: 1;
-      pointer-events: auto;
     }
 
-    /* ভার্টিক্যাল ও হরাইজন্টাল লাল রেফারেন্স গ্রিড */
-    .swiss-grid-lines {
+    .grey-map-grid {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(153, 27, 27, 0.38) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(153, 27, 27, 0.32) 1px, transparent 1px);
+        linear-gradient(to right, rgba(203, 213, 225, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.24) 1px, transparent 1px);
       background-size: 25% 20%;
       pointer-events: none;
-      z-index: 2;
     }
 
-    .swiss-crosshair-v {
+    .grey-crosshair-v {
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 1.5px;
-      background: #b91c1c;
-      z-index: 3;
+      width: 1px;
+      background: rgba(148, 163, 184, 0.55);
     }
-    .swiss-crosshair-v.v1 { left: 16%; }
-    .swiss-crosshair-v.v2 { left: 84%; }
+    .grey-crosshair-v.center-v { left: 50%; transform: translateX(-50%); }
 
-    .swiss-crosshair-h {
+    .grey-crosshair-h {
       position: absolute;
       left: 0;
       right: 0;
-      height: 1.5px;
-      background: #b91c1c;
-      z-index: 3;
+      height: 1px;
+      background: rgba(148, 163, 184, 0.55);
     }
-    .swiss-crosshair-h.h1 { top: 14%; }
-    .swiss-crosshair-h.h2 { bottom: 14%; }
+    .grey-crosshair-h.center-h { top: 50%; transform: translateY(-50%); }
 
-    .swiss-top-meta {
+    /* প্রথম ভিডিও বক্স: সেন্টার গ্রিড লাইনকে জিরো ধরে হঠাৎ 3/3 বক্স */
+    .box-one {
       position: absolute;
-      top: 5.5%;
-      left: 6%;
-      right: 6%;
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: #991b1b;
-      z-index: 4;
-    }
-
-    .swiss-headline {
-      position: absolute;
-      top: 15.5%;
-      left: 6%;
-      right: 6%;
-      font-size: clamp(34px, 6.2vw, 62px);
-      font-weight: 700;
-      line-height: 0.92;
-      letter-spacing: -1px;
-      text-transform: uppercase;
-      color: #991b1b;
-      z-index: 4;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .swiss-subcopy {
-      position: absolute;
-      bottom: 6.2%;
-      left: 6%;
-      right: 6%;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.6px;
-      text-transform: uppercase;
-      color: #991b1b;
-      z-index: 4;
-    }
-
-    /* দুটি গ্রিড কলাম (প্রথম গ্রিড: lama03.mp4, দ্বিতীয় গ্রিড: video01.mp4) */
-    .grid-slots {
-      position: absolute;
-      inset: 25% 12% 18% 12%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      z-index: 5;
-    }
-
-    .video-slot {
-      position: relative;
+      left: 50%;
+      top: 50%;
+      width: 66%;
+      aspect-ratio: 3 / 3;
+      border: 1.5px solid rgba(203, 213, 225, 0.85);
+      background: rgba(15, 23, 42, 0.25);
       overflow: hidden;
-      border: 1.5px solid #991b1b;
-      background: #111827;
-      opacity: 0.28;
-      filter: grayscale(100%) contrast(0.85);
-      transform: scale(0.96);
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
       transition:
-        opacity 0.35s ease,
-        filter 0.35s ease,
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.35s ease;
-    }
-
-    .video-slot.active-slot {
-      opacity: 1;
-      filter: grayscale(0%) contrast(1.06);
-      transform: scale(1.03);
-      box-shadow: 0 18px 36px rgba(153, 27, 27, 0.28);
+        transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.2s ease,
+        filter 0.7s ease,
+        width 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, left, top, width, filter, opacity;
       z-index: 6;
     }
 
-    .video-slot video {
+    .box-one.open-3x3 {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .box-one.dock-corner {
+      left: 5%;
+      top: 6%;
+      width: 28%;
+      aspect-ratio: 3 / 3;
+      transform: translate(0, 0) scale(1) skew(-6deg, 3deg);
+      filter: blur(2.2px) brightness(0.72);
+      border-color: rgba(148, 163, 184, 0.65);
+    }
+
+    .box-one video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .slot-tag {
+    /* দ্বিতীয় গ্রিড ও ভিডিও: ডান কোণ থেকে জিরো থেকে হঠাৎ বড় 3.5/3.5, সেন্টারে morph */
+    .box-two {
       position: absolute;
-      left: 8px;
-      bottom: 8px;
-      padding: 2px 7px;
-      background: #991b1b;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      z-index: 3;
+      right: 4%;
+      bottom: 6%;
+      width: 78%;
+      aspect-ratio: 3.5 / 3.5;
+      border: 1.5px solid rgba(203, 213, 225, 0.9);
+      background: rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      opacity: 0;
+      transform: translate(22%, 22%) scale(0);
+      transform-origin: right bottom;
+      transition:
+        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.25s ease,
+        right 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        bottom 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, right, bottom, width, opacity;
+      z-index: 8;
+    }
+
+    .box-two.burst-35 {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+
+    .box-two.morph-center {
+      right: 50%;
+      bottom: 50%;
+      width: 74%;
+      aspect-ratio: 3.5 / 3.5;
+      opacity: 1;
+      transform: translate(50%, 50%) scale(1) skew(0deg, 0deg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .box-two video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
   </style>
 </head>
@@ -284,42 +264,25 @@
   <div id="workArea">
     <div id="map"></div>
 
-    <!-- অ্যারোর ভেতর থেকে ডান দিকে বের হওয়া আইসোমেট্রিক লেখা (ব্যাকগ্রাউন্ড ছাড়া) -->
+    <!-- অ্যারোর ভেতর থেকে ডান দিকে বের হওয়া আইসোমেট্রিক লেখা -->
     <div id="isoLabelAnchor">
       <div class="iso-label-clip">
         <span id="isoLabelText" class="iso-label-text">গোপালগঞ্জ</span>
       </div>
     </div>
 
-    <!-- সুইস গ্রিড ও দুটি ভিডিও স্লট (lama03.mp4 -> video01.mp4) -->
-    <div id="swissStage">
-      <div class="swiss-grid-lines"></div>
-      <div class="swiss-crosshair-v v1"></div>
-      <div class="swiss-crosshair-v v2"></div>
-      <div class="swiss-crosshair-h h1"></div>
-      <div class="swiss-crosshair-h h2"></div>
+    <!-- সাদা ব্যাকগ্রাউন্ড ছাড়া সরাসরি ম্যাপের ওপর গ্রে গ্রিড ও morph ভিডিও -->
+    <div id="gridStage">
+      <div class="grey-map-grid"></div>
+      <div class="grey-crosshair-v center-v"></div>
+      <div class="grey-crosshair-h center-h"></div>
 
-      <div class="swiss-top-meta">
-        <span>GRID 01 / 02</span>
-        <span>BENAPOLE • 12:16</span>
+      <div id="boxOne" class="box-one">
+        <video id="vidLama" src="lama03.mp4" playsinline muted loop preload="auto"></video>
       </div>
 
-      <div id="swissHeadline" class="swiss-headline">STILLNESS • HORIZON</div>
-
-      <div class="grid-slots">
-        <div id="slot1" class="video-slot active-slot">
-          <video id="vidLama" src="lama03.mp4" playsinline muted loop preload="auto"></video>
-          <span class="slot-tag">LAMA03</span>
-        </div>
-        <div id="slot2" class="video-slot">
-          <video id="vidMain" src="video01.mp4" playsinline muted loop preload="auto"></video>
-          <span class="slot-tag">VIDEO01</span>
-        </div>
-      </div>
-
-      <div class="swiss-subcopy">
-        <span id="swissSubLeft">STILLNESS HAS ITS OWN SOUND</span>
-        <span id="swissSubRight">CREATE. INSPIRE.</span>
+      <div id="boxTwo" class="box-two">
+        <video id="vidMain" src="video01.mp4" playsinline muted loop preload="auto"></video>
       </div>
     </div>
   </div>
@@ -381,10 +344,9 @@
           </svg>
         </div>
       `;
-      const marker = new maplibregl.Marker({ element: wrapper, anchor: 'center' })
+      return new maplibregl.Marker({ element: wrapper, anchor: 'center' })
         .setLngLat(coords)
         .addTo(map);
-      return marker;
     }
 
     function syncLabelToArrow() {
@@ -433,38 +395,35 @@
     const lerp = (a, b, t) => a + (b - a) * t;
 
     function startSequence(gopalganjMarker, benapoleMarker) {
-      const GOPALGANJ_MS = 3000;     // ০–৩ সেকেন্ড: গোপালগঞ্জ
-      const ZOOM_TO_BENAPOLE_MS = 3000; // ৩–৬ সেকেন্ড: জুম আউট হয়ে নিচে গিয়ে বেনাপোল
-      const BENAPOLE_MS = 3000;      // ৬–৯ সেকেন্ড: বেনাপোল অ্যারো + লেখা
-      const LAMA_SLOT_MS = 5000;     // ৯–১৪ সেকেন্ড: প্রথম গ্রিডে lama03.mp4
-      const MAIN_SLOT_MS = 5000;     // ১৪–১৯ সেকেন্ড: দ্বিতীয় গ্রিডে video01.mp4
+      const GOPALGANJ_MS = 3000;      // 0–3s: গোপালগঞ্জ
+      const ZOOM_TO_BENAPOLE_MS = 3000; // 3–6s: জুম আউট হয়ে নিচে গিয়ে বেনাপোল
+      const BENAPOLE_MS = 3000;       // 6–9s: বেনাপোল অ্যারো + লেখা
+      const BOX1_PLAY_MS = 5000;      // 9–14s: প্রথম ভিডিও (lama03.mp4) 3/3 বক্সে
+      const BOX1_DOCK_MS = 900;       // 14–14.9s: morph হয়ে কোণে গিয়ে হালকা ঝাপসা
+      const BOX2_BURST_MS = 550;      // 14.9–15.45s: ডান কোণে 0 -> 3.5/3.5
+      const BOX2_MORPH_MS = 850;      // 15.45–16.3s: সেন্টারে morph
+      const BOX2_PLAY_MS = 4800;      // 16.3–21.1s: দ্বিতীয় ভিডিও (video01.mp4) শো
 
       const startTime = performance.now();
 
-      const swissStage = document.getElementById('swissStage');
-      const swissHeadline = document.getElementById('swissHeadline');
-      const swissSubLeft = document.getElementById('swissSubLeft');
-      const swissSubRight = document.getElementById('swissSubRight');
-      const slot1 = document.getElementById('slot1');
-      const slot2 = document.getElementById('slot2');
+      const gridStage = document.getElementById('gridStage');
+      const boxOne = document.getElementById('boxOne');
+      const boxTwo = document.getElementById('boxTwo');
       const vidLama = document.getElementById('vidLama');
       const vidMain = document.getElementById('vidMain');
 
       let shownGopalganj = false;
       let shownBenapole = false;
-      let enteredSwiss = false;
-      let switchedToSecondVideo = false;
-      let finishedAll = false;
-
-      const lowMidPoint = [
-        (GOPALGANJ[0] + BENAPOLE[0]) * 0.5,
-        Math.min(GOPALGANJ[1], BENAPOLE[1]) - 0.35
-      ];
+      let openedBoxOne = false;
+      let dockedBoxOne = false;
+      let burstBoxTwo = false;
+      let morphedBoxTwo = false;
+      let endedAll = false;
 
       function frame(now) {
         const elapsed = now - startTime;
 
-        // ১. ০–৩ সেকেন্ড: শুধু গোপালগঞ্জ (পাথ মোভমেন্ট নেই)
+        // 1. 0–3s: গোপালগঞ্জ
         if (elapsed <= GOPALGANJ_MS) {
           if (!shownGopalganj) {
             shownGopalganj = true;
@@ -475,27 +434,28 @@
           return;
         }
 
-        // ২. ৩–৬ সেকেন্ড: জুম আউট হয়ে নিচে গিয়ে বেনাপোল
+        // 2. 3–6s: জুম আউট হয়ে নিচে গিয়ে বেনাপোল
         const moveElapsed = elapsed - GOPALGANJ_MS;
         if (moveElapsed <= ZOOM_TO_BENAPOLE_MS) {
           hideIsoLabel();
           const p = moveElapsed / ZOOM_TO_BENAPOLE_MS;
           const e = easeInOutCubic(p);
-
-          // প্যারাবলিক নিচের দিকে নামা (t=0.5 এ সবচেয়ে নিচে ও জুম-আউট)
           const dip = Math.sin(p * Math.PI);
-          const baseLng = lerp(GOPALGANJ[0], BENAPOLE[0], e);
-          const baseLat = lerp(GOPALGANJ[1], BENAPOLE[1], e) - dip * 0.38;
-          const zoom = lerp(10.6, 10.6, e) - dip * 2.8;
-          const pitch = 24 + dip * 18;
-          const bearing = lerp(-8, 12, e);
 
-          map.jumpTo({ center: [baseLng, baseLat], zoom, pitch, bearing });
+          map.jumpTo({
+            center: [
+              lerp(GOPALGANJ[0], BENAPOLE[0], e),
+              lerp(GOPALGANJ[1], BENAPOLE[1], e) - dip * 0.38
+            ],
+            zoom: 10.6 - dip * 2.8,
+            pitch: 24 + dip * 18,
+            bearing: lerp(-8, 12, e)
+          });
           requestAnimationFrame(frame);
           return;
         }
 
-        // ৩. ৬–৯ সেকেন্ড: বেনাপোলে সেকেন্ড অ্যারো + একই লেখা অ্যানিমেশন
+        // 3. 6–9s: বেনাপোলে দ্বিতীয় অ্যারো + লেখা
         const benapoleElapsed = moveElapsed - ZOOM_TO_BENAPOLE_MS;
         if (benapoleElapsed <= BENAPOLE_MS) {
           benapoleMarker.getElement().style.opacity = '1';
@@ -514,41 +474,47 @@
           return;
         }
 
-        // ৪. ৯–১৯ সেকেন্ড: সুইস গ্রিড + প্রথম গ্রিডে lama03.mp4 (৫s) -> দ্বিতীয় গ্রিডে video01.mp4 (৫s)
-        const swissElapsed = benapoleElapsed - BENAPOLE_MS;
+        // 4. 9s+: সরাসরি ম্যাপের ওপর গ্রে গ্রিড + প্রথম ভিডিও (3/3) -> কোণে blur -> দ্বিতীয় ভিডিও (3.5/3.5 morph)
+        const stageElapsed = benapoleElapsed - BENAPOLE_MS;
 
-        if (!enteredSwiss) {
-          enteredSwiss = true;
+        if (!openedBoxOne) {
+          openedBoxOne = true;
           hideIsoLabel();
-          swissStage.classList.add('active');
-          slot1.classList.add('active-slot');
-          slot2.classList.remove('active-slot');
-          swissHeadline.textContent = 'STILLNESS • HORIZON';
-          swissSubLeft.textContent = 'STILLNESS HAS ITS OWN SOUND';
-          swissSubRight.textContent = 'CREATE.';
+          gridStage.classList.add('active');
+          boxOne.classList.add('open-3x3');
           vidLama.currentTime = 0;
           vidLama.play().catch(() => {});
         }
 
-        if (swissElapsed > LAMA_SLOT_MS && !switchedToSecondVideo) {
-          switchedToSecondVideo = true;
-          vidLama.pause();
-          slot1.classList.remove('active-slot');
-          slot2.classList.add('active-slot');
-          swissHeadline.textContent = 'SMART • WILD.';
-          swissSubLeft.textContent = 'FREEDOM • BLOOM';
-          swissSubRight.textContent = 'INSPIRE.';
+        if (stageElapsed >= BOX1_PLAY_MS && !dockedBoxOne) {
+          dockedBoxOne = true;
+          boxOne.classList.remove('open-3x3');
+          boxOne.classList.add('dock-corner');
+        }
+
+        const burstAt = BOX1_PLAY_MS + BOX1_DOCK_MS;
+        if (stageElapsed >= burstAt && !burstBoxTwo) {
+          burstBoxTwo = true;
+          boxTwo.classList.add('burst-35');
           vidMain.currentTime = 0;
           vidMain.play().catch(() => {});
         }
 
-        if (swissElapsed >= LAMA_SLOT_MS + MAIN_SLOT_MS && !finishedAll) {
-          finishedAll = true;
+        const morphAt = burstAt + BOX2_BURST_MS;
+        if (stageElapsed >= morphAt && !morphedBoxTwo) {
+          morphedBoxTwo = true;
+          boxTwo.classList.add('morph-center');
+        }
+
+        const finishAt = morphAt + BOX2_MORPH_MS + BOX2_PLAY_MS;
+        if (stageElapsed >= finishAt && !endedAll) {
+          endedAll = true;
+          vidLama.pause();
           vidMain.pause();
           return;
         }
 
-        if (!finishedAll) {
+        if (!endedAll) {
           requestAnimationFrame(frame);
         }
       }
