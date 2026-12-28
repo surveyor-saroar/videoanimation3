@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>videoanimation3 - Smooth 7s Route & Diagonal Blur Video</title>
+  <title>videoanimation3 - Gopalganj to Benapole + Smart Stack 4 Cards</title>
 
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -33,7 +33,7 @@
       width: min(100vw, calc(100vh * 12 / 16));
       height: min(100vh, calc(100vw * 16 / 12));
       overflow: hidden;
-      background-color: #000000;
+      background-color: #0f172a;
     }
 
     #map {
@@ -42,6 +42,25 @@
       width: 100%;
       height: 100%;
       background-color: #1b222c;
+    }
+
+    /* Fast Box Blur Overlay (কার্ড প্রবেশের পর ম্যাপ ব্লার করবে) */
+    #mapBlurOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition: opacity 0.25s ease-out, backdrop-filter 0.25s ease-out, -webkit-backdrop-filter 0.25s ease-out;
+    }
+
+    #mapBlurOverlay.active {
+      opacity: 1;
+      backdrop-filter: blur(18px) saturate(1.1);
+      -webkit-backdrop-filter: blur(18px) saturate(1.1);
     }
 
     /* লোকেশন মার্কার লেবেল */
@@ -167,82 +186,109 @@
       transform: translateY(0);
     }
 
-    /* বর্ডার/গ্লো ছাড়া ফুল-স্ক্রিন ভিডিও স্টেজ */
-    #videoStage {
+    /* Smart Stack Side 4 Card Overlay (index (6).html থেকে নেওয়া) */
+    #cardOverlay {
       position: absolute;
       inset: 0;
-      z-index: 50;
-      background: #000000;
+      z-index: 45;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      perspective: 1400px;
       overflow: hidden;
+    }
+
+    .card-group {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-style: preserve-3d;
       opacity: 0;
-      pointer-events: none;
-      transform: scale(1.06) skewX(-8deg);
-      filter: blur(10px);
-      transition:
-        opacity 0.25s ease-out,
-        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.55s ease-out;
     }
 
-    #videoStage.active {
-      opacity: 1;
-      pointer-events: auto;
-      transform: scale(1) skewX(0deg);
-      filter: blur(0px);
-    }
-
-    #videoStage.exit-cut {
+    .stack-card {
+      position: absolute;
+      width: 68%;
+      aspect-ratio: 3 / 4;
+      border-radius: 22px;
+      background: #161b26;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: -18px 22px 45px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
       opacity: 0;
-      pointer-events: none;
-      transform: scale(1.06) skewX(8deg);
-      filter: blur(12px);
-      transition:
-        opacity 0.22s ease-in,
-        transform 0.38s ease-in,
-        filter 0.38s ease-in;
+      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.75s ease,
+                  filter 0.85s ease;
+      will-change: transform, opacity;
     }
 
-    #introVideo {
+    .stack-card video {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
-      border: none;
-      outline: none;
-      box-shadow: none;
-      background: #000000;
-      transform-origin: center center;
+      z-index: 1;
+      background: #090d14;
+    }
+
+    .card-info {
+      position: relative;
+      z-index: 2;
+      padding: 18px 20px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 18%, transparent 100%);
+      color: #fff;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: #ffd24c;
+      margin-top: 4px;
+      font-weight: 500;
     }
 
     /* ডায়াগোনাল মোশন ব্লার (শেক ছাড়া) */
-    .fx-diag-blur #introVideo {
+    .fx-diag-blur {
       animation: diagMotionBlur 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     @keyframes diagMotionBlur {
-      0%   { transform: scale(1.05) skewX(-12deg); filter: blur(9px); }
-      50%  { transform: scale(1.03) skewX(9deg);  filter: blur(6px); }
+      0%   { transform: scale(1.04) skewX(-10deg); filter: blur(8px); }
+      50%  { transform: scale(1.02) skewX(7deg);  filter: blur(5px); }
       100% { transform: scale(1) skewX(0deg);     filter: blur(0px); }
     }
 
     /* বেগুনি/নীলচে কালার ওভারলে ফ্ল্যাশ */
-    .fx-color-flash {
+    #colorFlash {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.52), rgba(59, 130, 246, 0.35));
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.48), rgba(59, 130, 246, 0.32));
       mix-blend-mode: screen;
       opacity: 0;
       pointer-events: none;
-      z-index: 7;
+      z-index: 60;
     }
 
-    .fx-color-flash.active {
+    #colorFlash.active {
       animation: colorFlashAnim 0.48s ease-out;
     }
 
     @keyframes colorFlashAnim {
       0% { opacity: 0; }
-      35% { opacity: 0.92; }
+      35% { opacity: 0.9; }
       100% { opacity: 0; }
     }
   </style>
@@ -250,13 +296,17 @@
 <body>
   <div id="workArea">
     <div id="map"></div>
+    <div id="mapBlurOverlay"></div>
+
     <div id="kmToast" class="km-toast">১ কিলোমিটার</div>
     <div id="cityBadge" class="city-badge">বেনাপোল শহর</div>
 
-    <div id="videoStage">
-      <video id="introVideo" src="video01.mp4" playsinline preload="auto" muted></video>
-      <div id="colorFlash" class="fx-color-flash"></div>
+    <!-- Smart Stack 4 Video Cards Overlay -->
+    <div id="cardOverlay">
+      <div class="card-group" id="cardGroup"></div>
     </div>
+
+    <div id="colorFlash"></div>
   </div>
 
   <script>
@@ -266,6 +316,14 @@
 
     const GEOBOUNDARIES_BGD_API = 'https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM0/';
     const OSRM_ROUTE_API = `https://router.project-osrm.org/route/v1/driving/${GOPALGANJ[0]},${GOPALGANJ[1]};${BENAPOLE[0]},${BENAPOLE[1]}?overview=full&geometries=geojson`;
+
+    // ৪টি কার্ডে আপনার ভিডিও (video01.mp4) বসানো হয়েছে
+    const cardsData = [
+      { title: "Clip 01", sub: "বেনাপোল • Featured", video: "video01.mp4" },
+      { title: "Clip 02", sub: "বেনাপোল • Highlight", video: "video01.mp4" },
+      { title: "Clip 03", sub: "বেনাপোল • Detailed", video: "video01.mp4" },
+      { title: "Clip 04", sub: "বেনাপোল • Showcase", video: "video01.mp4" }
+    ];
 
     const map = new maplibregl.Map({
       container: 'map',
@@ -421,30 +479,160 @@
       setTimeout(() => el.classList.remove(className), duration);
     }
 
+    // Smart Stack Side কার্ড লজিক (index (6).html থেকে নেওয়া)
+    const cardGroup = document.getElementById('cardGroup');
+    const mapBlurOverlay = document.getElementById('mapBlurOverlay');
+    const colorFlash = document.getElementById('colorFlash');
+    let activeVideos = [];
+    let cardTimeouts = [];
+
+    function stopCardVideos() {
+      activeVideos.forEach((v) => {
+        v.pause();
+        v.currentTime = 0;
+      });
+      activeVideos = [];
+    }
+
+    function playSwoosh(freq = 260) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (_) {}
+    }
+
+    function getInitialTransform(fromSide) {
+      if (fromSide === 'left') {
+        return 'translate3d(-140%, 30px, 120px) rotateY(20deg) rotateZ(-7deg) scale(1.08)';
+      }
+      return 'translate3d(140%, 30px, 120px) rotateY(-20deg) rotateZ(7deg) scale(1.08)';
+    }
+
+    function getExitTransform(toSide) {
+      if (toSide === 'right') {
+        return 'translate3d(145%, 20px, 100px) rotateY(18deg) rotateZ(6deg) scale(0.95)';
+      }
+      return 'translate3d(-145%, 20px, 100px) rotateY(-18deg) rotateZ(-6deg) scale(0.95)';
+    }
+
+    function createCards(fromSide) {
+      stopCardVideos();
+      cardGroup.style.transition = 'none';
+      cardGroup.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
+      cardGroup.style.opacity = '1';
+      cardGroup.innerHTML = '';
+
+      return cardsData.map((data, index) => {
+        const card = document.createElement('div');
+        card.className = 'stack-card';
+        card.style.zIndex = index + 1;
+        card.style.opacity = '0';
+        card.style.transform = getInitialTransform(fromSide);
+        card.innerHTML = `
+          <video src="${data.video}" muted loop playsinline preload="auto"></video>
+          <div class="card-info">
+            <div class="card-title">${data.title}</div>
+            <div class="card-sub">${data.sub}</div>
+          </div>
+        `;
+        const video = card.querySelector('video');
+        activeVideos.push(video);
+        cardGroup.appendChild(card);
+        return card;
+      });
+    }
+
+    function runCardPhase({ fromSide, toSide, onComplete }) {
+      const cardElements = createCards(fromSide);
+      void cardGroup.offsetWidth;
+
+      const inInterval = 900;
+      const enterDuration = 1250;
+      const zoomDelay = 900;
+      const zoomDuration = 1900;
+      const exitDuration = 1050;
+      const activeX = fromSide === 'left' ? -22 : 22;
+
+      cardElements.forEach((card, i) => {
+        const t = setTimeout(() => {
+          const vid = card.querySelector('video');
+          if (vid) {
+            vid.currentTime = 0;
+            vid.play().catch(() => {});
+          }
+
+          card.style.transition = `transform ${enterDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease, filter 0.85s ease`;
+          card.style.opacity = '1';
+          card.style.filter = 'brightness(1)';
+          card.style.transform = `translate3d(${activeX}px, 0px, 0px) rotateY(0deg) rotateZ(0deg) scale(1)`;
+          playSwoosh(240 + i * 22);
+
+          for (let j = 0; j < i; j++) {
+            const depth = i - j;
+            const dirSign = fromSide === 'left' ? 1 : -1;
+            const offsetX = activeX + dirSign * depth * 22;
+            const offsetY = -depth * 14;
+            const scale = Math.max(0.72, 1 - depth * 0.055);
+            const brightness = Math.max(0.35, 1 - depth * 0.16);
+            const rotateZ = -dirSign * depth * 2.4;
+            const rotateY = -dirSign * depth * 3.5;
+
+            cardElements[j].style.transform =
+              `translate3d(${offsetX}px, ${offsetY}px, ${-depth * 40}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
+            cardElements[j].style.filter = `brightness(${brightness})`;
+          }
+
+          if (i === cardElements.length - 1) {
+            const zoomTimer = setTimeout(() => {
+              card.style.transition = `transform ${zoomDuration}ms cubic-bezier(0.25, 1, 0.5, 1), opacity 0.75s ease, filter 0.85s ease`;
+              card.style.transform = 'translate3d(0px, 0px, 50px) scale(1.12)';
+            }, zoomDelay);
+            cardTimeouts.push(zoomTimer);
+          }
+        }, i * inInterval + 150);
+
+        cardTimeouts.push(t);
+      });
+
+      const exitStartTime = (cardElements.length - 1) * inInterval + 150 + zoomDelay + zoomDuration;
+      const exitTimer = setTimeout(() => {
+        triggerClassOnce(cardGroup, 'fx-diag-blur', 540);
+        cardGroup.style.transition = `transform ${exitDuration}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 0.9s ease`;
+        cardGroup.style.transform = getExitTransform(toSide);
+        cardGroup.style.opacity = '0';
+        playSwoosh(175);
+      }, exitStartTime);
+
+      const finishTimer = setTimeout(() => {
+        if (onComplete) onComplete();
+      }, exitStartTime + exitDuration);
+
+      cardTimeouts.push(exitTimer, finishTimer);
+    }
+
     function startCameraSequence(routeMetrics, arrowObj) {
       const totalKm = routeMetrics.totalKm;
-      const ROUTE_DURATION_MS = 7000;
-      const ISO_DURATION_MS = 5000;
-      const VIDEO_DURATION_MS = 15000;
+      const ROUTE_DURATION_MS = 7000; // গোপালগঞ্জ -> বেনাপোল ৭ সেকেন্ড
+      const ISO_DURATION_MS = 5000;   // বেনাপোল আইসোমেট্রিক ভিউ ৫ সেকেন্ড
 
       const startTime = performance.now();
       const badgeEl = document.getElementById('cityBadge');
       const kmToastEl = document.getElementById('kmToast');
-      const videoStage = document.getElementById('videoStage');
-      const introVideo = document.getElementById('introVideo');
-      const colorFlash = document.getElementById('colorFlash');
 
       let lastShownKm = 0;
       let showedTotal = false;
-      let videoStarted = false;
-      let videoFinished = false;
+      let cardsStarted = false;
       let lastHeading = 0;
-
-      const fired = {
-        blur2: false,
-        color13: false,
-        blur15: false
-      };
 
       function frame(now) {
         const elapsed = now - startTime;
@@ -507,50 +695,35 @@
           return;
         }
 
-        // ৩. ১২–২৭ সেকেন্ড (১৫ সেকেন্ড): ফুল-স্ক্রিন video01.mp4
-        const vElapsed = isoElapsed - ISO_DURATION_MS;
-
-        if (!videoStarted) {
-          videoStarted = true;
+        // ৩. ১২ সেকেন্ড থেকে: Smart Stack 4 Card Animation + Fast Box Blur
+        if (!cardsStarted) {
+          cardsStarted = true;
           kmToastEl.classList.remove('show');
           badgeEl.classList.remove('show');
-          videoStage.classList.remove('exit-cut');
-          videoStage.classList.add('active');
-          introVideo.currentTime = 0;
-          introVideo.playbackRate = 0.65;
-          introVideo.play().catch(() => {});
-        }
+          mapBlurOverlay.classList.add('active');
+          triggerClassOnce(colorFlash, 'active', 480);
 
-        if (vElapsed < 1200 || vElapsed > VIDEO_DURATION_MS - 1800) {
-          introVideo.playbackRate = 0.65;
-        } else {
-          introVideo.playbackRate = 1.05;
-        }
-
-        if (vElapsed >= 2000 && !fired.blur2) {
-          fired.blur2 = true;
-          triggerClassOnce(videoStage, 'fx-diag-blur', 540);
-        }
-        if (vElapsed >= 13000 && !fired.color13) {
-          fired.color13 = true;
-          triggerClassOnce(colorFlash, 'active', 500);
-        }
-        if (vElapsed >= 14600 && !fired.blur15) {
-          fired.blur15 = true;
-          triggerClassOnce(videoStage, 'fx-diag-blur', 560);
-        }
-
-        if (vElapsed >= VIDEO_DURATION_MS && !videoFinished) {
-          videoFinished = true;
-          introVideo.pause();
-          videoStage.classList.remove('active');
-          videoStage.classList.add('exit-cut');
-          map.flyTo({ center: BENAPOLE, zoom: 11.4, pitch: 16, bearing: 0, duration: 2200 });
-          return;
-        }
-
-        if (!videoFinished) {
-          requestAnimationFrame(frame);
+          // ফেজ ১: ডান -> বাম
+          runCardPhase({
+            fromSide: 'right',
+            toSide: 'left',
+            onComplete: () => {
+              const pauseTimer = setTimeout(() => {
+                triggerClassOnce(colorFlash, 'active', 480);
+                // ফেজ ২: বাম -> ডান
+                runCardPhase({
+                  fromSide: 'left',
+                  toSide: 'right',
+                  onComplete: () => {
+                    mapBlurOverlay.classList.remove('active');
+                    stopCardVideos();
+                    map.flyTo({ center: BENAPOLE, zoom: 11.4, pitch: 16, bearing: 0, duration: 2200 });
+                  }
+                });
+              }, 700);
+              cardTimeouts.push(pauseTimer);
+            }
+          });
         }
       }
 
